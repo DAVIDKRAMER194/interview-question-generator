@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Databases - Interview Question Generator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f1419;color:#e7e9ea;min-height:100vh;padding:2rem}
+.container{max-width:1400px;margin:0 auto}
+h1{text-align:center;font-size:1.8rem;margin-bottom:.5rem;color:#2dd4bf}
+.subtitle{text-align:center;color:#5eead4;margin-bottom:2rem;font-size:.95rem}
+.level-boxes{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+@media(max-width:900px){.level-boxes{grid-template-columns:1fr}}
+.level-box{background:#1a1f26;border:1px solid #2f3640;border-radius:12px;padding:2rem;display:flex;flex-direction:column;align-items:center}
+.level-box h2{font-size:1.4rem;margin-bottom:.25rem;color:#2dd4bf}
+.level-box .tag{display:inline-block;padding:.2rem .7rem;border-radius:20px;font-size:.75rem;font-weight:600;margin-bottom:1rem}
+.sde2 .tag{background:#1d4ed8;color:#bfdbfe}
+.sde3 .tag{background:#7c3aed;color:#ddd6fe}
+.generate-btn{padding:.8rem 2rem;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;transition:all .2s;color:#fff}
+.sde2 .generate-btn{background:#2563eb}
+.sde2 .generate-btn:hover{background:#1d4ed8;transform:scale(1.03)}
+.sde3 .generate-btn{background:#6d28d9}
+.sde3 .generate-btn:hover{background:#5b21b6;transform:scale(1.03)}
+.output-area{display:none;margin-top:2rem;width:100%;text-align:left}
+.output-area.active{display:block}
+.question-card{background:#232b35;border:1px solid #3a4450;border-radius:10px;padding:1.5rem;margin-bottom:1.5rem}
+.question-card h3{color:#60a5fa;margin-bottom:.3rem;font-size:1.1rem}
+.question-meta{display:flex;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap}
+.question-meta span{font-size:.75rem;padding:.15rem .5rem;border-radius:4px;background:#2a3441;color:#9ca3af}
+.question-prompt{background:#1a2030;border-left:3px solid #2563eb;padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin-bottom:1rem;line-height:1.6;font-size:.95rem}
+.expected-areas h4{color:#93c5fd;margin-bottom:.5rem;font-size:.9rem}
+.expected-areas ul{padding-left:1.25rem}
+.expected-areas li{margin-bottom:.3rem;font-size:.88rem;color:#cbd5e1}
+.calibration-card{background:#1e2a1e;border:1px solid #2d5a2d;border-radius:10px;padding:1.5rem}
+.calibration-card h3{color:#86efac;margin-bottom:1rem;font-size:1.05rem}
+.rating-grid{display:grid;gap:.75rem}
+.rating-row{display:flex;gap:.75rem;align-items:flex-start;padding:.75rem;border-radius:6px;background:#1a2e1a}
+.rating-label{font-weight:700;font-size:.75rem;padding:.3rem .6rem;border-radius:4px;text-align:center;white-space:nowrap;flex-shrink:0;min-width:95px}
+.rating-sh{background:#166534;color:#bbf7d0}
+.rating-h{background:#1e40af;color:#bfdbfe}
+.rating-nh{background:#92400e;color:#fed7aa}
+.rating-snh{background:#7f1d1d;color:#fecaca}
+.rating-desc{font-size:.85rem;color:#d1d5db;line-height:1.5;flex:1;min-width:0;overflow-wrap:break-word;word-wrap:break-word}
+.variation-note{margin-top:.75rem;padding:.6rem 1rem;background:#2a2040;border-radius:6px;font-size:.8rem;color:#a78bfa;border:1px dashed #4c3a7a}
+.overall-rubric{margin-top:1.25rem;padding:1rem;background:#1a2e1a;border-radius:8px;border:1px solid #2d5a2d}
+.overall-rubric h4{color:#86efac;margin-bottom:.75rem;font-size:.9rem}
+.overall-rubric .rating-row{background:#162616}
+.spin-animation{animation:spin .5s ease-out}
+@keyframes spin{0%{transform:rotateY(0);opacity:.5}50%{transform:rotateY(90deg);opacity:0}100%{transform:rotateY(0);opacity:1}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>AWS Databases - &quot;Coding&quot; Problem Solving Interviewer Assistant</h1><p class="subtitle">Question Generator &amp; Calibration Guide</p>
+
+<div class="level-boxes">
+<div class="level-box sde2">
+<h2>SDE II</h2>
+<span class="tag">DATABASE FUNDAMENTALS</span>
+<p style="color:#9ca3af;font-size:.85rem;margin-bottom:1rem;text-align:center">5 categories | Intermediate - Advanced</p>
+<button class="generate-btn" onclick="generateQuestion('sde2')">Generate Random Question</button>
+<div id="sde2-output" class="output-area"></div>
+</div>
+<div class="level-box sde3">
+<h2>SDE III</h2>
+<span class="tag">DATABASE FUNDAMENTALS</span>
+<p style="color:#9ca3af;font-size:.85rem;margin-bottom:1rem;text-align:center">5 categories | Advanced - Expert</p>
+<button class="generate-btn" onclick="generateQuestion('sde3')">Generate Random Question</button>
+<div id="sde3-output" class="output-area"></div>
+</div>
+</div>
+</div>
+<script>
+// SDE II Question Bank - AWS Databases Problem Solving
+const sde2Questions = [
+{
+    id: 1,
+    category: "SQL & Query Optimization",
+    title: "Slow Query Diagnosis",
+    difficulty: "Intermediate",
+    topics: ["EXPLAIN", "Indexes", "Join optimization"],
+    prompt: `A production query that joins three tables ({tableA}, {tableB}, {tableC}) has degraded from {fastTime} to {slowTime} over the past month. The tables have grown from {smallSize} to {largeSize} rows. Walk me through how you would diagnose and resolve this performance issue.`,
+    variations: {
+        tableA: ["orders", "transactions", "shipments", "invoices", "bookings"],
+        tableB: ["customers", "users", "accounts", "merchants", "vendors"],
+        tableC: ["products", "items", "services", "subscriptions", "listings"],
+        fastTime: ["200ms", "150ms", "300ms", "100ms"],
+        slowTime: ["15 seconds", "12 seconds", "20 seconds", "18 seconds"],
+        smallSize: ["1M", "2M", "500K", "5M"],
+        largeSize: ["50M", "80M", "100M", "40M"]
+    },
+    expectedAreas: [
+        "EXPLAIN / EXPLAIN ANALYZE usage and interpretation",
+        "Index evaluation and creation strategy",
+        "Join order optimization",
+        "Query rewriting approaches: subqueries vs. CTEs vs. temp tables",
+        "Partitioning considerations for large tables"
+    ]
+},
+{
+    id: 2,
+    category: "SQL & Query Optimization",
+    title: "Aggregation at Scale",
+    difficulty: "Intermediate",
+    topics: ["Materialized views", "Caching", "Pre-aggregation"],
+    prompt: `You need to generate a real-time {feature} showing the top {topN} {entity} by total {metric} across all {source} in the last {window}. The {source} table has {rowCount} rows. Design a solution that returns results in under {targetLatency}.`,
+    variations: {
+        feature: ["leaderboard", "dashboard", "ranking board", "analytics view"],
+        topN: ["100", "50", "200", "500"],
+        entity: ["customers", "sellers", "partners", "merchants"],
+        metric: ["spend", "revenue", "order volume", "transaction count"],
+        source: ["orders", "transactions", "purchases", "sales_events"],
+        window: ["30 days", "7 days", "24 hours", "90 days"],
+        rowCount: ["500M", "1B", "200M", "800M"],
+        targetLatency: ["1 second", "500ms", "2 seconds", "750ms"]
+    },
+    expectedAreas: [
+        "Materialized views or pre-aggregation strategies",
+        "Incremental computation strategies",
+        "Index design for range + aggregation queries",
+        "Caching layers and invalidation",
+        "Trade-offs between consistency and performance"
+    ]
+},
+{
+    id: 3,
+    category: "SQL & Query Optimization",
+    title: "Complex JOIN Problem",
+    difficulty: "Advanced",
+    topics: ["Multi-hop JOINs", "Anti-join patterns", "Denormalization"],
+    prompt: `You have a {domain} with tables: {tableA} ({sizeA} rows), {tableB} ({sizeB} rows), and {tableC} ({sizeC} rows). Write an efficient query to find "{queryGoal}." How would you optimize this?`,
+    variations: {
+        domain: ["social network", "professional network", "messaging platform", "collaboration platform"],
+        tableA: ["users", "members", "profiles", "accounts"],
+        sizeA: ["500M", "200M", "1B", "300M"],
+        tableB: ["friendships", "connections", "relationships", "follows"],
+        sizeB: ["2B", "5B", "1B", "3B"],
+        tableC: ["posts", "messages", "activities", "content"],
+        sizeC: ["10B", "8B", "15B", "5B"],
+        queryGoal: [
+            "friends of friends who posted in the last 24 hours but are not already your direct friends",
+            "second-degree connections who were active this week but have no direct relationship with you",
+            "users two hops away who shared content yesterday but are not in your network",
+            "mutual connections' contacts who published in the last 48 hours excluding existing connections"
+        ]
+    },
+    expectedAreas: [
+        "Multi-hop JOIN strategies",
+        "Anti-join patterns: NOT EXISTS vs. LEFT JOIN WHERE NULL vs. NOT IN",
+        "Query plan analysis",
+        "Possible denormalization or graph-based alternatives",
+        "Pagination strategies for large result sets"
+    ]
+},
+{
+    id: 4,
+    category: "SQL & Query Optimization",
+    title: "Deadlock Resolution",
+    difficulty: "Intermediate",
+    topics: ["Locking", "Isolation levels", "Retry logic"],
+    prompt: `Your team's service is experiencing intermittent deadlocks during {traffic}. The two queries involved are: (1) UPDATE {tableA} SET {field} = {field} - 1 WHERE {key} = X, and (2) INSERT INTO {tableB} (...) with a foreign key to {tableA}. How do you resolve this?`,
+    variations: {
+        traffic: ["peak traffic", "flash sales", "batch processing windows", "high-concurrency periods"],
+        tableA: ["inventory", "stock_levels", "warehouse_items", "product_availability"],
+        field: ["quantity", "available_count", "stock_count", "units_remaining"],
+        key: ["product_id", "sku_id", "item_id", "listing_id"],
+        tableB: ["order_items", "purchase_lines", "cart_entries", "reservation_records"]
+    },
+    expectedAreas: [
+        "Deadlock detection and analysis (deadlock graphs)",
+        "Lock ordering strategies",
+        "Transaction isolation levels",
+        "Optimistic vs. pessimistic locking",
+        "Application-level retry logic"
+    ]
+},
+{
+    id: 5,
+    category: "SQL & Query Optimization",
+    title: "Schema Migration Under Load",
+    difficulty: "Advanced",
+    topics: ["Online DDL", "Zero-downtime migration", "Backfill"],
+    prompt: `You need to add a NOT NULL column with a default value to a table with {rowCount} rows in a production {dbEngine} database that serves {qps} queries/second. How would you approach this without downtime?`,
+    variations: {
+        rowCount: ["2 billion", "500 million", "1 billion", "3 billion"],
+        dbEngine: ["PostgreSQL", "MySQL", "Aurora PostgreSQL", "Aurora MySQL"],
+        qps: ["10K", "25K", "5K", "50K"]
+    },
+    expectedAreas: [
+        "Online DDL limitations",
+        "Ghost table / shadow table approaches (e.g., gh-ost, pg_repack)",
+        "Backfill strategies (batched updates)",
+        "Application-level dual-write patterns",
+        "Feature flag rollout"
+    ]
+},
+{
+    id: 6,
+    category: "Database Design & Normalization",
+    title: "E-Commerce Schema Design",
+    difficulty: "Intermediate",
+    topics: ["Normalization", "EAV", "Polymorphic data"],
+    prompt: `Design a database schema for a {platform} that supports: {entityType} with variable attributes ({attrExamples}), {sellerType} inventory, customer reviews with media, and a flexible {promoType} system. Walk through your normalization decisions.`,
+    variations: {
+        platform: ["marketplace", "retail platform", "wholesale portal", "auction site"],
+        entityType: ["products", "listings", "catalog items", "goods"],
+        attrExamples: ["clothing has size/color, electronics have specs", "furniture has dimensions/material, food has nutritional info", "vehicles have make/model/year, real estate has sqft/bedrooms", "books have ISBN/genre, tools have power rating/voltage"],
+        sellerType: ["multi-seller", "multi-vendor", "multi-brand", "multi-warehouse"],
+        promoType: ["promotion", "discount", "coupon", "loyalty rewards"]
+    },
+    expectedAreas: [
+        "EAV pattern vs. JSONB columns vs. separate typed tables",
+        "Normalization to 3NF with intentional denormalization trade-offs",
+        "Foreign key relationships and referential integrity",
+        "Handling polymorphic data models",
+        "Scalability considerations"
+    ]
+},
+{
+    id: 7,
+    category: "Database Design & Normalization",
+    title: "Time-Series Data Modeling",
+    difficulty: "Advanced",
+    topics: ["Partitioning", "Data tiering", "Rollup strategy"],
+    prompt: `You're designing a system to store {sourceType} readings from {deviceCount} devices, each sending data every {interval}. The system needs to support: real-time dashboards (last {realtimeWindow}), {rollupType} rollups, and ad-hoc historical queries over {historyWindow}. Design the data model.`,
+    variations: {
+        sourceType: ["IoT sensor", "telemetry", "metrics", "monitoring"],
+        deviceCount: ["100,000", "500,000", "1 million", "250,000"],
+        interval: ["second", "5 seconds", "10 seconds", "500 milliseconds"],
+        realtimeWindow: ["5 minutes", "1 minute", "15 minutes", "30 seconds"],
+        rollupType: ["hourly/daily", "5-min/hourly/daily", "minute/hour/day", "hourly/weekly"],
+        historyWindow: ["2 years", "5 years", "1 year", "3 years"]
+    },
+    expectedAreas: [
+        "Partitioning by time (range partitioning)",
+        "Hot/warm/cold data tiering",
+        "Pre-aggregation tables (rollup strategy)",
+        "Compression and retention policies",
+        "Choice of storage engine: columnar vs. row-based"
+    ]
+},
+{
+    id: 8,
+    category: "Database Design & Normalization",
+    title: "Multi-Tenant Database Design",
+    difficulty: "Advanced",
+    topics: ["Tenancy models", "Isolation", "Connection pooling"],
+    prompt: `You're building a {appType} serving {tenantCount} tenants. Some tenants have {smallTenant} rows of data; others have {largeTenant} rows. Design a database strategy that balances isolation, performance, cost, and operational complexity.`,
+    variations: {
+        appType: ["SaaS application", "B2B analytics platform", "multi-tenant CRM", "managed service platform"],
+        tenantCount: ["10,000", "50,000", "5,000", "100,000"],
+        smallTenant: ["100", "500", "50", "1,000"],
+        largeTenant: ["100M", "500M", "1B", "50M"]
+    },
+    expectedAreas: [
+        "Schema-per-tenant vs. shared schema with tenant_id vs. database-per-tenant",
+        "Noisy neighbor problems and resource isolation",
+        "Query routing and connection pooling",
+        "Tenant-aware indexing",
+        "Data migration and tenant onboarding/offboarding"
+    ]
+},
+{
+    id: 9,
+    category: "Database Design & Normalization",
+    title: "Denormalization Trade-offs",
+    difficulty: "Intermediate",
+    topics: ["Materialized views", "CDC", "Summary tables"],
+    prompt: `Your {team} frequently runs a report that joins {joinCount} tables to produce a {reportType}. The query takes {queryTime}. The data changes {changeFreq}. Walk me through your approach to solve this, discussing when and how you'd denormalize.`,
+    variations: {
+        team: ["analytics team", "finance team", "product team", "executive stakeholders"],
+        joinCount: ["8", "12", "6", "10"],
+        reportType: ["customer lifetime value summary", "revenue attribution report", "churn prediction dataset", "supplier performance scorecard"],
+        queryTime: ["45 minutes", "2 hours", "30 minutes", "90 minutes"],
+        changeFreq: ["hourly", "every 15 minutes", "every 30 minutes", "daily"]
+    },
+    expectedAreas: [
+        "Materialized view refresh strategies",
+        "Summary/fact tables",
+        "Change data capture (CDC) for incremental updates",
+        "Storage vs. compute trade-offs",
+        "Impact on write path and consistency guarantees"
+    ]
+},
+{
+    id: 10,
+    category: "Database Design & Normalization",
+    title: "Schema Evolution",
+    difficulty: "Advanced",
+    topics: ["Backward compatibility", "Dual-write", "Migration patterns"],
+    prompt: `Your team owns a service with a production database schema that {consumerCount} other services depend on. A new business requirement needs a fundamentally different data model. How do you evolve the schema without breaking consumers?`,
+    variations: {
+        consumerCount: ["15", "30", "8", "22"]
+    },
+    expectedAreas: [
+        "Versioned APIs / backward compatibility",
+        "Strangler fig migration pattern",
+        "Dual-write and shadow-read strategies",
+        "Event-driven decoupling (CDC + event bus)",
+        "Communication and coordination strategy"
+    ]
+},
+{
+    id: 11,
+    category: "Indexing & Performance",
+    title: "Index Selection",
+    difficulty: "Intermediate",
+    topics: ["Composite indexes", "Covering indexes", "Partial indexes"],
+    prompt: `Given a table with columns ({col1}, {col2}, {col3}, {col4}, {col5}) and these queries: (1) WHERE {col1} = ? AND {col2} = '{statusVal}', (2) WHERE {col4} = ? AND {col3} > ? ORDER BY {col5} DESC LIMIT {limit}, (3) WHERE {col2} IN ('{statusA}','{statusB}') AND {col3} < ?. Design an optimal indexing strategy. Discuss trade-offs.`,
+    variations: {
+        col1: ["user_id", "account_id", "customer_id", "tenant_id"],
+        col2: ["status", "state", "lifecycle_phase", "workflow_status"],
+        col3: ["created_at", "updated_at", "event_time", "submitted_at"],
+        col4: ["region", "country_code", "market", "zone"],
+        col5: ["amount", "priority_score", "revenue", "total_value"],
+        statusVal: ["active", "enabled", "live", "confirmed"],
+        statusA: ["pending", "submitted", "queued", "awaiting"],
+        statusB: ["processing", "in_progress", "running", "executing"],
+        limit: ["10", "25", "50", "20"]
+    },
+    expectedAreas: [
+        "Composite index column ordering: equality before range",
+        "Covering indexes",
+        "Index intersection vs. composite index",
+        "Write amplification and storage costs",
+        "Partial/filtered indexes"
+    ]
+},
+{
+    id: 12,
+    category: "Indexing & Performance",
+    title: "Index Bloat and Maintenance",
+    difficulty: "Advanced",
+    topics: ["MVCC", "VACUUM", "Autovacuum", "Fill factor"],
+    prompt: `A {dbEngine} table with heavy {workloadType} traffic has indexes that have grown {growthFactor}x their expected size. Query performance has degraded by {degradation}%. Diagnose the issue and propose short-term and long-term solutions.`,
+    variations: {
+        dbEngine: ["PostgreSQL", "Aurora PostgreSQL", "Postgres-compatible"],
+        workloadType: ["UPDATE/DELETE", "UPDATE-heavy", "high-churn DELETE", "bulk UPDATE"],
+        growthFactor: ["4", "6", "3", "5"],
+        degradation: ["60", "75", "50", "80"]
+    },
+    expectedAreas: [
+        "MVCC and dead tuple accumulation",
+        "VACUUM and autovacuum tuning",
+        "REINDEX / pg_repack",
+        "Fill factor optimization",
+        "Monitoring and alerting strategy"
+    ]
+},
+{
+    id: 13,
+    category: "Indexing & Performance",
+    title: "Full-Text Search Design",
+    difficulty: "Advanced",
+    topics: ["Inverted indexes", "Search engines", "Ranking algorithms"],
+    prompt: `Your application needs to support searching across {docCount} {docType} with: typo tolerance, synonym matching, faceted filtering ({facets}), and result ranking by {rankingFactors}. Design the search infrastructure.`,
+    variations: {
+        docCount: ["50M", "100M", "20M", "200M"],
+        docType: ["product listings", "job postings", "research articles", "property listings"],
+        facets: ["category, price range, rating", "location, salary, experience level", "field, year, citation count", "bedrooms, price, neighborhood"],
+        rankingFactors: ["relevance + popularity", "relevance + recency", "relevance + authority score", "relevance + proximity"]
+    },
+    expectedAreas: [
+        "Inverted indexes and tokenization",
+        "Dedicated search engine (Elasticsearch/OpenSearch) vs. database full-text search",
+        "Synchronization strategy (CDC, event-driven)",
+        "Ranking algorithms: TF-IDF, BM25 + business boosting",
+        "Consistency trade-offs between primary store and search index"
+    ]
+},
+{
+    id: 14,
+    category: "Indexing & Performance",
+    title: "Query Plan Analysis",
+    difficulty: "Intermediate",
+    topics: ["Query planner", "Statistics", "Join algorithms"],
+    prompt: `You run EXPLAIN ANALYZE on a query and see: a sequential scan on a {rowCount} row table, a {joinType} with {iterations} iterations, and estimated vs. actual row counts differ by {diffFactor}x. What does this tell you and how do you fix it?`,
+    variations: {
+        rowCount: ["100M", "200M", "50M", "500M"],
+        joinType: ["nested loop join", "nested loop", "nested loop semi-join", "nested loop anti-join"],
+        iterations: ["50K", "100K", "200K", "30K"],
+        diffFactor: ["100", "500", "50", "1000"]
+    },
+    expectedAreas: [
+        "Statistics staleness (ANALYZE)",
+        "Planner cost model misestimation",
+        "When seq scan is chosen over index scan (selectivity)",
+        "Join algorithm selection: nested loop vs. hash vs. merge",
+        "Histogram and MCV (most common values) tuning"
+    ]
+},
+{
+    id: 15,
+    category: "Indexing & Performance",
+    title: "Caching Layer Design",
+    difficulty: "Intermediate",
+    topics: ["Cache patterns", "TTL", "Stampede prevention"],
+    prompt: `Your database is handling {readRate} reads/second with 95th percentile latency of {currentLatency}. Business requires reducing it to {targetLatency} for the top {entityCount} most-accessed {entities}, while maintaining < {staleness} staleness. Design a caching solution.`,
+    variations: {
+        readRate: ["50K", "100K", "30K", "80K"],
+        currentLatency: ["200ms", "350ms", "150ms", "500ms"],
+        targetLatency: ["20ms", "10ms", "5ms", "50ms"],
+        entityCount: ["1,000", "10,000", "500", "5,000"],
+        entities: ["entities", "product pages", "user profiles", "API responses"],
+        staleness: ["5 second", "10 second", "30 second", "1 second"]
+    },
+    expectedAreas: [
+        "Cache-aside vs. write-through vs. write-behind patterns",
+        "TTL vs. event-driven invalidation",
+        "Cache stampede prevention: locking, probabilistic early expiration",
+        "Consistency guarantees and failure modes",
+        "Monitoring cache hit rates and warming strategies"
+    ]
+},
+{
+    id: 16,
+    category: "Transactions & Concurrency",
+    title: "Isolation Level Selection",
+    difficulty: "Intermediate",
+    topics: ["ACID", "Isolation levels", "MVCC", "Anomalies"],
+    prompt: `You're building a {systemType} with these operations: (1) {op1}, (2) {op2}, (3) {op3}. For each operation, what isolation level would you choose and why? What anomalies could occur with weaker isolation?`,
+    variations: {
+        systemType: ["banking system", "trading platform", "payment processor", "financial ledger"],
+        op1: ["transfer between accounts", "execute a trade order", "process a payment", "record a journal entry"],
+        op2: ["generate daily balance reports", "produce end-of-day P&L", "reconcile daily settlements", "generate audit trail report"],
+        op3: ["check real-time account balance", "view current portfolio value", "query available funds", "display running balance"]
+    },
+    expectedAreas: [
+        "Read uncommitted, read committed, repeatable read, serializable",
+        "Phantom reads, non-repeatable reads, dirty reads",
+        "MVCC implementation differences across databases",
+        "Performance implications of stricter isolation",
+        "Practical application of isolation level per use case"
+    ]
+},
+{
+    id: 17,
+    category: "Transactions & Concurrency",
+    title: "Distributed Transaction Design",
+    difficulty: "Advanced",
+    topics: ["2PC", "Saga pattern", "Idempotency", "Compensating transactions"],
+    prompt: `Your microservice architecture has {serviceA} ({dbA}), {serviceB} ({dbB}), and {serviceC} ({dbC}). A customer places an order that must: {step1}, {step2}, and {step3}  -  all atomically. Design the solution.`,
+    variations: {
+        serviceA: ["Order Service", "Booking Service", "Checkout Service", "Fulfillment Service"],
+        dbA: ["PostgreSQL", "Aurora PostgreSQL", "MySQL", "Aurora MySQL"],
+        serviceB: ["Payment Service", "Billing Service", "Wallet Service", "Credit Service"],
+        dbB: ["DynamoDB", "MongoDB", "Cassandra", "Redis"],
+        serviceC: ["Inventory Service", "Stock Service", "Allocation Service", "Warehouse Service"],
+        dbC: ["MySQL", "PostgreSQL", "DynamoDB", "Aurora MySQL"],
+        step1: ["reserve inventory", "allocate stock", "hold items", "lock availability"],
+        step2: ["charge payment", "debit account", "authorize payment", "capture funds"],
+        step3: ["create the order record", "confirm the booking", "finalize the transaction", "persist the purchase"]
+    },
+    expectedAreas: [
+        "Two-phase commit limitations",
+        "Saga pattern: orchestration vs. choreography",
+        "Compensating transactions and rollback logic",
+        "Idempotency and exactly-once semantics",
+        "Failure modes and recovery"
+    ]
+},
+{
+    id: 18,
+    category: "Transactions & Concurrency",
+    title: "Write Contention",
+    difficulty: "Advanced",
+    topics: ["Sharded counters", "Async aggregation", "Hot row problem"],
+    prompt: `Your application has a "{scenario}" problem  -  a single row ({key} = {keyVal}) in the {table} table is receiving {writeRate} UPDATE increments per second, causing lock contention. How do you solve this?`,
+    variations: {
+        scenario: ["viral post", "flash sale", "trending topic", "live event"],
+        key: ["post_id", "product_id", "topic_id", "event_id"],
+        keyVal: ["12345", "99001", "7890", "55555"],
+        table: ["likes_count", "purchase_count", "engagement_metrics", "view_counter"],
+        writeRate: ["10,000", "50,000", "25,000", "100,000"]
+    },
+    expectedAreas: [
+        "Sharded counters / bucket approach",
+        "Async aggregation with eventual consistency",
+        "Redis/in-memory accumulation with periodic flush",
+        "Database-specific features (advisory locks, SKIP LOCKED)",
+        "Trade-offs between accuracy and availability"
+    ]
+},
+{
+    id: 19,
+    category: "Transactions & Concurrency",
+    title: "Consistency in Read Replicas",
+    difficulty: "Intermediate",
+    topics: ["Replication lag", "Read-your-writes", "Causal consistency"],
+    prompt: `Your service writes to a primary database and reads from {replicaCount} replicas. Users report seeing stale data  -  e.g., they {userAction} but the next page load shows {staleResult}. Design a solution that provides read-your-writes consistency without eliminating the benefits of read replicas.`,
+    variations: {
+        replicaCount: ["3", "5", "4", "6"],
+        userAction: ["update their profile", "change their settings", "submit a form", "edit their preferences"],
+        staleResult: ["old data", "the previous version", "outdated information", "unchanged content"]
+    },
+    expectedAreas: [
+        "Session-level routing to primary after writes",
+        "Replica lag monitoring and promotion",
+        "Version tokens / read-after-write tokens",
+        "Causal consistency implementations",
+        "Client-side optimistic updates"
+    ]
+},
+{
+    id: 20,
+    category: "Distributed Databases & Scalability",
+    title: "Sharding Strategy",
+    difficulty: "Advanced",
+    topics: ["Shard key selection", "Cross-shard queries", "Resharding"],
+    prompt: `Your single-node {dbEngine} database is hitting {cpuLoad} CPU and {diskLoad} disk I/O at {currentRows} rows. Growth rate is {growthRate}/day. Design a sharding strategy. What shard key would you choose for a {appType}?`,
+    variations: {
+        dbEngine: ["PostgreSQL", "MySQL", "Aurora PostgreSQL", "Aurora MySQL"],
+        cpuLoad: ["80%", "90%", "85%", "95%"],
+        diskLoad: ["90%", "85%", "95%", "88%"],
+        currentRows: ["500M", "1B", "2B", "750M"],
+        growthRate: ["2M rows", "5M rows", "10M rows", "1M rows"],
+        appType: ["multi-tenant SaaS analytics platform", "global e-commerce marketplace", "real-time ad serving platform", "IoT data ingestion pipeline"]
+    },
+    expectedAreas: [
+        "Hash vs. range vs. directory-based sharding",
+        "Shard key selection criteria: cardinality, access patterns, growth",
+        "Cross-shard queries and scatter-gather",
+        "Resharding strategy as data grows",
+        "Alternatives to sharding: vertical scaling, read replicas, archival"
+    ]
+},
+{
+    id: 21,
+    category: "Distributed Databases & Scalability",
+    title: "CAP Theorem Application",
+    difficulty: "Advanced",
+    topics: ["CAP theorem", "CP vs. AP", "Conflict resolution"],
+    prompt: `You're designing a global {systemType} for a {business} with {locations} on {regions}. During a network partition between {regionA} and {regionB}, how should the system behave when: (1) a {regionA} customer tries to {action1}, and (2) both regions receive {action2} simultaneously?`,
+    variations: {
+        systemType: ["inventory system", "reservation system", "ticket booking system", "seat allocation system"],
+        business: ["retailer", "airline", "event platform", "hotel chain"],
+        locations: ["warehouses", "hubs", "venues", "properties"],
+        regions: ["3 continents", "5 regions", "4 geographic zones", "6 countries"],
+        regionA: ["US", "North America", "EU-West", "APAC"],
+        regionB: ["EU", "Europe", "US-East", "Americas"],
+        action1: ["buy the last item shown in the {regionB} warehouse", "book the last available seat from {regionB}", "reserve the final ticket listed in {regionB}", "claim the last room shown from {regionB}"],
+        action2: ["orders for the same last item", "bookings for the same last seat", "purchases for the same final ticket", "reservations for the same last room"]
+    },
+    expectedAreas: [
+        "CAP theorem practical implications",
+        "CP vs. AP trade-offs for inventory specifically",
+        "Conflict resolution strategies: LWW, vector clocks, CRDTs",
+        "Regional autonomy vs. global consistency",
+        "Business-driven SLA decisions"
+    ]
+},
+{
+    id: 22,
+    category: "Distributed Databases & Scalability",
+    title: "Database Replication Design",
+    difficulty: "Advanced",
+    topics: ["Replication modes", "Multi-primary", "Failover"],
+    prompt: `Design a replication strategy for a global database serving users across {regions} with these requirements: < {readLatency} read latency everywhere, < {writeLatency} write latency, RPO < {rpo}, RTO < {rto}. What architecture would you choose?`,
+    variations: {
+        regions: ["NA, EU, and APAC", "US-East, US-West, and EU", "Americas, EMEA, and APAC", "5 global regions"],
+        readLatency: ["50ms", "30ms", "100ms", "20ms"],
+        writeLatency: ["500ms", "200ms", "1 second", "300ms"],
+        rpo: ["1 second", "5 seconds", "zero (synchronous)", "10 seconds"],
+        rto: ["30 seconds", "60 seconds", "15 seconds", "5 minutes"]
+    },
+    expectedAreas: [
+        "Synchronous vs. asynchronous vs. semi-synchronous replication",
+        "Multi-primary vs. single-primary with read replicas",
+        "Conflict resolution in multi-primary setups",
+        "Failover and leader election",
+        "Network topology and bandwidth considerations"
+    ]
+},
+{
+    id: 23,
+    category: "Distributed Databases & Scalability",
+    title: "Data Migration at Scale",
+    difficulty: "Advanced",
+    topics: ["CDC", "AWS DMS", "Schema conversion", "Cutover"],
+    prompt: `You need to migrate {dataSize} of data from an on-premises {sourceDB} to {targetDB} with maximum {downtime} of downtime. The source database serves {tps} TPS. Design the migration plan.`,
+    variations: {
+        dataSize: ["5TB", "10TB", "2TB", "20TB"],
+        sourceDB: ["Oracle database", "SQL Server instance", "MySQL cluster", "IBM Db2 system"],
+        targetDB: ["Amazon Aurora PostgreSQL", "Amazon Aurora MySQL", "Amazon RDS PostgreSQL", "Amazon DynamoDB"],
+        downtime: ["1 hour", "30 minutes", "4 hours", "zero"],
+        tps: ["5K", "10K", "20K", "3K"]
+    },
+    expectedAreas: [
+        "Schema conversion challenges and engine differences",
+        "Full load + CDC (Change Data Capture) approach",
+        "AWS DMS or similar migration tools",
+        "Validation and reconciliation strategy",
+        "Cutover procedure and rollback plan"
+    ]
+},
+{
+    id: 24,
+    category: "Distributed Databases & Scalability",
+    title: "Event Sourcing & CQRS",
+    difficulty: "Advanced",
+    topics: ["Event sourcing", "CQRS", "Projections", "Snapshotting"],
+    prompt: `Your team is building {systemType} where {requirement1}, {requirement2}, and the operational system needs sub-{targetLatency} reads. A traditional CRUD approach is struggling. Propose an alternative architecture.`,
+    variations: {
+        systemType: ["an order management system", "a financial ledger system", "a supply chain tracker", "an insurance claims system"],
+        requirement1: ["auditors need a complete history of every state change", "compliance requires full audit trail of every mutation", "regulators need immutable records of all transitions", "legal needs a tamper-proof history of every modification"],
+        requirement2: ["analysts need real-time aggregates", "dashboards need live summaries", "reporting needs up-to-the-minute totals", "executives need current KPI views"],
+        targetLatency: ["10ms", "5ms", "20ms", "50ms"]
+    },
+    expectedAreas: [
+        "Event sourcing: append-only event log",
+        "CQRS: separate read and write models",
+        "Projection/materialization of read views",
+        "Snapshotting for performance",
+        "Eventual consistency trade-offs and ordering guarantees"
+    ]
+},
+{
+    id: 25,
+    category: "Distributed Databases & Scalability",
+    title: "Failure Recovery & Durability",
+    difficulty: "Advanced",
+    topics: ["Aurora failover", "Connection pooling", "DNS TTL", "RTO/RPO"],
+    prompt: `At {time}, your primary database ({dbEngine}) in {region} becomes unavailable due to {failureType}. Your application uses a connection pool of {poolSize} connections and serves {trafficType} traffic. Walk me through: What happens automatically? What might you need to do manually? How would you design the system to minimize impact?`,
+    variations: {
+        time: ["2 AM", "peak hours (11 AM)", "during a deployment", "Black Friday evening"],
+        dbEngine: ["Aurora PostgreSQL", "Aurora MySQL", "RDS PostgreSQL", "RDS MySQL"],
+        region: ["us-west-2", "us-east-1", "eu-west-1", "ap-southeast-1"],
+        failureType: ["an AZ failure", "storage volume corruption", "a network partition", "compute node crash"],
+        poolSize: ["200", "500", "100", "1000"],
+        trafficType: ["real-time", "mission-critical", "customer-facing", "latency-sensitive"]
+    },
+    expectedAreas: [
+        "Aurora multi-AZ failover mechanics",
+        "Connection pool behavior during failover: draining, reconnection",
+        "DNS caching issues and TTL",
+        "Application-level retry with exponential backoff",
+        "Disaster recovery vs. high availability distinction",
+        "RTO/RPO guarantees and testing (game days)"
+    ]
+}
+];
+
+
+// SDE II Calibration Guide - AWS Databases
+const sde2Calibration = {
+    dimensions: [
+        { name: "Technical Depth", weight: "35%" },
+        { name: "Problem Solving Approach", weight: "30%" },
+        { name: "System Design Thinking", weight: "20%" },
+        { name: "Communication", weight: "15%" }
+    ],
+    ratings: {
+        "SQL & Query Optimization": {
+            SH: "Rewrites queries considering planner behavior; discusses cost-based optimization; identifies statistics issues; reasons about query plan shape before running EXPLAIN",
+            H: "Reads EXPLAIN output correctly; creates appropriate composite indexes; understands JOIN algorithms and when each is preferred",
+            NH: "Knows indexes help but cannot explain when/why; struggles with multi-table JOIN logic; cannot interpret a basic query plan",
+            SNH: "Cannot write a GROUP BY or WHERE clause correctly; no understanding of indexes or query execution"
+        },
+        "Database Design & Normalization": {
+            SH: "Designs schemas considering read/write patterns, future evolution, and operational trade-offs; proposes migration path for schema changes",
+            H: "Produces a clean 3NF design; makes reasonable denormalization decisions with justification; considers access patterns",
+            NH: "Design has obvious issues: missing FKs, redundant data without reasoning, no consideration of access patterns or future scale",
+            SNH: "Cannot model basic entities and relationships; no understanding of normalization or referential integrity"
+        },
+        "Indexing & Performance": {
+            SH: "Reasons about B-tree page splits, buffer pool behavior; proposes index strategies factoring in write amplification and storage engine internals",
+            H: "Creates appropriate composite indexes with correct column ordering; understands covering indexes and partial indexes",
+            NH: "Suggests adding indexes without reasoning about column order or selectivity; cannot explain index trade-offs",
+            SNH: "No understanding of what an index is or how it accelerates queries"
+        },
+        "Transactions & Concurrency": {
+            SH: "Explains MVCC internals; designs saga patterns for distributed transactions; identifies subtle race conditions and their resolution",
+            H: "Correctly selects isolation levels for given scenarios; understands optimistic vs. pessimistic locking; can reason about deadlock scenarios",
+            NH: "Vaguely knows about transactions but cannot apply isolation levels; misunderstands locking mechanics",
+            SNH: "Cannot explain what a transaction is or why atomicity matters; no awareness of ACID properties"
+        },
+        "Distributed Databases & Scalability": {
+            SH: "Designs sharding with resharding strategy; applies CAP theorem practically; proposes conflict resolution mechanisms (LWW, vector clocks, CRDTs)",
+            H: "Understands replication lag implications; can design basic sharding; knows CAP conceptually and can apply to concrete scenarios",
+            NH: "Knows 'sharding' and 'replication' as buzzwords but cannot design or troubleshoot; cannot reason about partition tolerance",
+            SNH: "No awareness of distributed database concepts; thinks single-node solutions scale infinitely"
+        }
+    },
+    overallRatings: {
+        SH: {
+            label: "Strong Hire",
+            indicators: [
+                "Immediately identifies root causes and explains why at the systems level",
+                "Proposes multiple solutions with nuanced trade-off analysis",
+                "Defines the problem space before jumping to solutions",
+                "Naturally extends to distributed systems considerations",
+                "Explains complex concepts clearly without jargon overload"
+            ]
+        },
+        H: {
+            label: "Hire",
+            indicators: [
+                "Correctly identifies the core issue and proposes a viable solution",
+                "Understands indexing, query plans, normalization, and transactions at a practical level",
+                "Follows a logical structure: understand, plan, solve, validate",
+                "Considers scale when prompted",
+                "Explains their reasoning clearly step by step"
+            ]
+        },
+        NH: {
+            label: "No Hire",
+            indicators: [
+                "Struggles with foundational concepts; proposes solutions with critical flaws",
+                "Jumps to a solution without understanding the problem",
+                "Cannot adapt when constraints change or follow-up questions are asked",
+                "Does not consider scale, availability, or operational concerns",
+                "Explanations are unclear, disorganized, or circular"
+            ]
+        },
+        SNH: {
+            label: "Strong No Hire",
+            indicators: [
+                "Cannot write basic SQL or explain simple joins",
+                "Does not understand ACID properties or why they matter",
+                "No structured approach  -  random guessing or silence",
+                "Cannot conceptualize how a database fits into a larger system",
+                "Cannot articulate thought process"
+            ]
+        }
+    },
+    leadershipPrinciples: [
+        { lp: "Customer Obsession", signal: "Considers end-user impact (latency, availability) in design decisions" },
+        { lp: "Dive Deep", signal: "Goes beyond surface answers; understands root causes and systems internals" },
+        { lp: "Bias for Action", signal: "Proposes pragmatic solutions; willing to accept calculated trade-offs" },
+        { lp: "Invent and Simplify", signal: "Finds elegant solutions; avoids over-engineering" },
+        { lp: "Are Right, A Lot", signal: "Demonstrates good judgment in trade-off decisions" },
+        { lp: "Learn and Be Curious", signal: "Shows awareness of multiple database technologies and their use cases" }
+    ]
+};
+
+
+// SDE III Question Bank - AWS Databases Problem Solving
+const sde3Questions = [
+{
+    id: 1,
+    category: "SQL & Query Optimization",
+    title: "Cross-Service Query Federation Failure",
+    difficulty: "Advanced",
+    topics: ["Federated queries", "Query planner behavior", "Heterogeneous data stores"],
+    prompt: "Your team owns a reporting service that federates queries across {dbA} (transactional data), {dbB} (historical analytics), and {dbC} (user profiles). A senior analyst reports that a dashboard query combining all three sources degraded from {fastTime} to {slowTime} last week. No infrastructure changes were made. Walk me through how you would diagnose and resolve this, and what architectural changes you might propose.",
+    variations: {
+        dbA: ["Aurora PostgreSQL", "Aurora MySQL", "RDS PostgreSQL", "Cloud SQL"],
+        dbB: ["Redshift", "Athena", "BigQuery", "Snowflake"],
+        dbC: ["DynamoDB", "ElastiCache", "MongoDB", "Cassandra"],
+        fastTime: ["3 seconds", "2 seconds", "5 seconds", "1.5 seconds"],
+        slowTime: ["4+ minutes", "3 minutes", "6 minutes", "5 minutes"]
+    },
+    expectedAreas: [
+        "Differentiating latency sources across heterogeneous engines: pushdown vs. in-memory join behavior",
+        "Statistics staleness in federated query planners; cross-source cardinality misestimation",
+        "Architectural alternatives: pre-materialization pipeline, query result caching, or API aggregation patterns",
+        "Trade-offs of federation vs. data replication for reporting workloads",
+        "Observability strategy: tracing cross-source query plans, per-source latency attribution"
+    ]
+},
+{
+    id: 2,
+    category: "SQL & Query Optimization",
+    title: "Query Optimizer Internals & Cost Model Manipulation",
+    difficulty: "Expert",
+    topics: ["Cost-based optimization", "Planner statistics", "Query hints", "Plan forcing"],
+    prompt: "A critical OLTP query on {dbEngine} is consistently choosing a suboptimal plan: a {badPlan} over a {goodPlan} which would be {speedup}x faster. ANALYZE has been run, statistics targets are high, yet the planner persists in its poor choice. The query cannot be rewritten because it is generated by an ORM. What do you do, and what does this situation tell you about the planner's mental model?",
+    variations: {
+        dbEngine: ["Aurora PostgreSQL", "PostgreSQL 16", "Aurora MySQL", "RDS PostgreSQL"],
+        badPlan: ["nested loop join with an index scan over a 200M-row table", "sequential scan on a 500M-row table ignoring a covering index", "merge join on an unsorted column requiring a full sort"],
+        goodPlan: ["hash join", "index-only scan", "nested loop with the correct index"],
+        speedup: ["10", "8", "15", "5"]
+    },
+    expectedAreas: [
+        "Deep understanding of PostgreSQL cost model: seq_page_cost, random_page_cost, cpu_tuple_cost interactions",
+        "Planner misestimation root causes: correlation statistics, extended statistics, partition pruning failures",
+        "Plan-forcing techniques: pg_hint_plan, enable_hashjoin/enable_nestloop GUCs, query rewriting via view",
+        "Judgment about when NOT to force a plan: brittleness risks, future data distribution shifts",
+        "Organizational escalation: when to engage the DBA team vs. escalate to the engine vendor"
+    ]
+},
+{
+    id: 3,
+    category: "SQL & Query Optimization",
+    title: "Petabyte-Scale Mixed OLTP/OLAP Workload Isolation",
+    difficulty: "Expert",
+    topics: ["HTAP architecture", "Workload isolation", "Resource contention", "Query routing"],
+    prompt: "Your team's product has grown to {dataSize} of data. The same {dbEngine} cluster serves both sub-{oltp_latency} OLTP transactions for real-time {oltp_workload} and ad-hoc analytical queries from {analyst_count} data scientists. Analytical queries are causing p99 latency spikes on OLTP traffic, violating your {sla_target} SLA. The business refuses to create a separate analytics environment due to cost concerns. How do you architect a solution?",
+    variations: {
+        dataSize: ["8PB", "5PB", "12PB", "3PB"],
+        dbEngine: ["Aurora", "Aurora PostgreSQL", "Aurora MySQL", "RDS PostgreSQL"],
+        oltp_latency: ["100ms", "50ms", "200ms", "75ms"],
+        oltp_workload: ["order processing", "payment transactions", "inventory updates", "session management"],
+        analyst_count: ["200", "150", "300", "80"],
+        sla_target: ["99.9% <200ms", "99.95% <100ms", "99.9% <150ms", "99.5% <250ms"]
+    },
+    expectedAreas: [
+        "Architectural options: Aurora read replicas for analytics, Redshift Serverless with zero-ETL, purpose-built HTAP systems",
+        "Query routing strategies: workload classification, cost-based routing, circuit breakers for runaway queries",
+        "Resource isolation mechanisms: query concurrency limits, per-query resource groups, timeout enforcement",
+        "Economic argument for infrastructure separation: cost of SLA violations vs. cost of dedicated analytics tier",
+        "Recognizing when HTAP workarounds add operational complexity and recommending architectural separation"
+    ]
+},
+{
+    id: 4,
+    category: "SQL & Query Optimization",
+    title: "Zero-Downtime Query Engine Migration",
+    difficulty: "Expert",
+    topics: ["Query engine migration", "Dual-execution", "Semantic equivalence testing", "Cutover"],
+    prompt: "Your organization wants to migrate its primary analytical query layer from a legacy on-premises {sourceDB} to {targetDB}. The system processes {queryVolume} queries/day across {analystCount} analysts. The business requirement is zero analyst-visible downtime and no query result regressions. Walk me through your migration strategy from day zero to full cutover.",
+    variations: {
+        sourceDB: ["Teradata MPP database", "Oracle Exadata", "Netezza appliance", "Vertica cluster"],
+        targetDB: ["Amazon Redshift", "Amazon Athena", "Snowflake", "Redshift Serverless"],
+        queryVolume: ["50,000", "100,000", "30,000", "75,000"],
+        analystCount: ["300", "500", "200", "400"]
+    },
+    expectedAreas: [
+        "Migration phases: schema conversion, data replication with CDC, query translation layer, shadow execution, incremental traffic cutover",
+        "Semantic equivalence testing: test harness comparing results on both systems (floating point, sort order, NULL handling)",
+        "Query compatibility gaps: source-specific SQL extensions, identification and remediation at scale",
+        "Traffic splitting strategies: read-only shadow mode, analyst cohort-based rollout, feature flags for query routing",
+        "Rollback strategy and success criteria: what constitutes done, decommissioning legacy, analyst retraining"
+    ]
+},
+{
+    id: 5,
+    category: "SQL & Query Optimization",
+    title: "Multi-Database Query Consistency Under Failure",
+    difficulty: "Expert",
+    topics: ["Distributed query consistency", "Partial failure handling", "Compensating reads"],
+    prompt: "You are building a customer-facing API that aggregates data from {sourceCount} different databases: {sourceList}. During peak traffic, {failCount} of these sources degrade or return errors. The API currently returns a 500 error if any source fails, which the business considers unacceptable. Design a fault-tolerant aggregation architecture that degrades gracefully.",
+    variations: {
+        sourceCount: ["5", "6", "4", "7"],
+        sourceList: ["product catalog (DynamoDB), inventory (ElastiCache + Aurora), pricing (Aurora), order history (Redshift), and recommendations (Neptune)", "user profiles (DynamoDB), orders (Aurora), search (OpenSearch), analytics (Redshift), and notifications (SQS + DynamoDB)", "catalog (MongoDB), pricing (Aurora), reviews (DynamoDB), shipping (Aurora), and personalization (SageMaker + Redis)"],
+        failCount: ["1-2", "2-3", "1-3", "2"]
+    },
+    expectedAreas: [
+        "Partial response patterns: defining critical path vs. graceful degradation; API contract design for optional fields",
+        "Circuit breaker patterns per data source: failure detection, fallback responses, recovery probing",
+        "Staleness budgets: per-source acceptable staleness thresholds communicated via response metadata",
+        "Consistency implications: when to surface partial data vs. withhold it (e.g., stale inventory causing overselling)",
+        "Observability and SLA design: tracking partial-response rates, alerting thresholds, communicating degraded state"
+    ]
+},
+{
+    id: 6,
+    category: "Database Design & Normalization",
+    title: "Organization-Wide Data Platform Architecture",
+    difficulty: "Expert",
+    topics: ["Data mesh", "Platform design", "Schema governance", "Polyglot persistence"],
+    prompt: "You are the most senior database engineer at a company with {teamCount} product teams, each owning their own databases (a mix of {dbMix}). There is no cross-team data discoverability, no schema governance, and analytics teams spend {wastePct}% of their time on data plumbing rather than analysis. The CTO has asked you to architect an organization-wide data platform. Where do you start, and what does the architecture look like at 6 months vs. 2 years?",
+    variations: {
+        teamCount: ["40", "60", "25", "50"],
+        dbMix: ["Aurora PostgreSQL, DynamoDB, and MongoDB", "Aurora MySQL, DynamoDB, and Elasticsearch", "PostgreSQL, Cassandra, and Redis", "Aurora, DynamoDB, MongoDB, and Redshift"],
+        wastePct: ["60", "70", "50", "65"]
+    },
+    expectedAreas: [
+        "Data mesh principles: domain-oriented data ownership, data products as first-class citizens, federated governance",
+        "Data catalog and discoverability: schema registry, column-level lineage, PII tagging, automated metadata extraction",
+        "Governance model: schema change review process, breaking vs. non-breaking change definitions, consumer notification",
+        "Build vs. buy decisions: AWS Glue Data Catalog, Apache Atlas, Collibra - evaluating TCO",
+        "Organizational change management: platform team model, measuring success (time-to-data, self-service ratio)"
+    ]
+},
+{
+    id: 7,
+    category: "Database Design & Normalization",
+    title: "Multi-Team Schema Governance & Evolutionary Architecture",
+    difficulty: "Advanced",
+    topics: ["Schema evolution", "Contract testing", "Backward compatibility", "Consumer-driven contracts"],
+    prompt: "Your team owns the core \"{entityName}\" entity in your company's database. {consumerCount} other services have direct read access to your {dbEngine} schema. A new regulatory requirement demands you add encrypted PII fields, restructure the {restructureTarget}, and deprecate {deprecateCount} legacy columns - all without breaking any consumers. The timeline is {timeline} days. Design the end-to-end migration and governance strategy.",
+    variations: {
+        entityName: ["Customer", "Account", "User", "Organization"],
+        consumerCount: ["22", "35", "18", "28"],
+        dbEngine: ["PostgreSQL", "Aurora PostgreSQL", "MySQL", "Aurora MySQL"],
+        restructureTarget: ["address model", "contact information model", "identity verification model", "payment method model"],
+        deprecateCount: ["3", "5", "4", "6"],
+        timeline: ["90", "60", "120", "45"]
+    },
+    expectedAreas: [
+        "Consumer-driven contract testing: tools like Pact for schema compatibility validation; schema registry",
+        "Migration sequencing: expand-contract pattern for backward-compatible schema evolution",
+        "Deprecation lifecycle management: marking columns deprecated, sunset timelines, monitoring usage across consumers",
+        "PII field handling: encryption key management, application-layer vs. database-layer encryption trade-offs",
+        "Cross-team coordination at scale: RFC process, schema change advisory board, automated compatibility checks in CI/CD"
+    ]
+},
+{
+    id: 8,
+    category: "Database Design & Normalization",
+    title: "Regulatory Compliance Across Data Jurisdictions",
+    difficulty: "Expert",
+    topics: ["Data residency", "GDPR", "Right to erasure", "Cross-border replication"],
+    prompt: "Your global SaaS platform stores customer data in a single {currentRegion} {dbEngine} cluster. The legal team informs you that EU customers' data must reside exclusively in the EU (GDPR), APAC customers are subject to local data sovereignty laws, and you must support right to erasure (deletion within {erasureDays} days of request). You currently have {customerCount} customers globally. Design the database architecture to achieve compliance without rebuilding the product.",
+    variations: {
+        currentRegion: ["us-east-1", "us-west-2", "eu-west-1"],
+        dbEngine: ["Aurora", "Aurora PostgreSQL", "Aurora MySQL", "RDS PostgreSQL"],
+        erasureDays: ["30", "14", "45", "7"],
+        customerCount: ["50M", "100M", "25M", "200M"]
+    },
+    expectedAreas: [
+        "Data partitioning for jurisdictional compliance: regional clusters, row-level residency tagging, cryptographic erasure vs. physical deletion",
+        "Right-to-erasure at scale: cascading deletes across replicas, event-sourced systems, backup and WAL retention complications",
+        "Replication topology redesign: hub-and-spoke vs. regional primary clusters; cross-region query routing for global features",
+        "Application layer implications: data localization middleware, customer jurisdiction resolution at auth time",
+        "Audit and compliance evidence: deletion receipts, audit log compliance, third-party audit readiness"
+    ]
+},
+{
+    id: 9,
+    category: "Database Design & Normalization",
+    title: "Polyglot Persistence Strategy for a Product Suite",
+    difficulty: "Expert",
+    topics: ["Database selection criteria", "Polyglot persistence", "Total cost of ownership"],
+    prompt: "Your organization is launching {capabilityCount} new product capabilities in the next 12 months: {capabilities}. Each team wants to choose their own database. You are the principal engineer responsible for the database strategy. How do you approach database selection governance, and what is your recommendation for each use case?",
+    variations: {
+        capabilityCount: ["5", "4", "6", "7"],
+        capabilities: ["a real-time chat system, a graph-based recommendation engine, a document management system, a time-series metrics platform, and a global identity service", "a real-time notification system, a fraud detection graph, a content management system, a device telemetry platform, and an authentication service", "a collaborative editing platform, a knowledge graph, a media asset pipeline, an IoT analytics platform, a billing ledger, and a search service"]
+    },
+    expectedAreas: [
+        "Database selection framework: access patterns, consistency requirements, scale projections, team expertise, vendor lock-in risk",
+        "Per-use-case recommendations with justification for each technology choice",
+        "When to standardize vs. differentiate: organizational cost of maintaining 8+ database types vs. purpose-built performance benefits",
+        "Platform team responsibility: shared infrastructure patterns, monitoring templates, backup policies, security baselines",
+        "Build vs. buy for specialized use cases: open-source alternatives, managed services, operational overhead evaluation"
+    ]
+},
+{
+    id: 10,
+    category: "Database Design & Normalization",
+    title: "Designing a Platform-Level Schema Migration Framework",
+    difficulty: "Expert",
+    topics: ["Migration automation", "Multi-tenant schema evolution", "Tooling design", "Rollback guarantees"],
+    prompt: "You are building a database migration framework that {teamCount} product teams will use to safely evolve their schemas in production. Currently, teams run ad-hoc migration scripts with no coordination, causing {incidentCount} production incidents per quarter. The framework must handle {dbTypes}. Design the framework architecture and the developer experience.",
+    variations: {
+        teamCount: ["40", "60", "30", "50"],
+        incidentCount: ["3-4", "5-6", "8-10", "4-5"],
+        dbTypes: ["Aurora PostgreSQL, DynamoDB (GSI changes), and MongoDB (schema-on-read)", "Aurora MySQL, DynamoDB, and Elasticsearch (mapping changes)", "PostgreSQL, DynamoDB, and Redis (data structure migrations)"]
+    },
+    expectedAreas: [
+        "Migration state machine: pending, pre-flight, executing, verifying, complete/rolled-back; idempotency guarantees",
+        "Database-specific patterns: Aurora (online DDL with gh-ost), DynamoDB (GSI backfill with capacity management), MongoDB (dual-read/write with schema version field)",
+        "Pre-flight checks: disk space validation, lock estimation, replication lag monitoring, estimated execution time",
+        "Rollback architecture: reversible vs. irreversible migrations; explicit rollback scripts for destructive operations",
+        "Developer experience: CI/CD integration, dry-run mode, blast radius estimation, mandatory peer review, audit trail"
+    ]
+},
+{
+    id: 11,
+    category: "Indexing & Performance",
+    title: "Custom Index Structures for Novel Access Patterns",
+    difficulty: "Expert",
+    topics: ["Custom index types", "Partial indexes", "Expression indexes", "Spatial indexing"],
+    prompt: "Your team is building a {serviceType} that must answer: (1) \"{query1}\", (2) \"{query2}\", and (3) \"{query3}\". The primary database is {dbEngine} serving {writeRate} location updates per minute. Standard B-tree indexes are proving insufficient. Design a comprehensive indexing strategy.",
+    variations: {
+        serviceType: ["geospatial delivery routing service", "real-time fleet tracking system", "location-based marketplace", "ride-sharing dispatch platform"],
+        query1: ["Find all active drivers within 5km of a given point", "Find all vehicles within 3km of a pickup location", "Find all merchants within 2km offering a specific category", "Find all available drivers within 8km matching vehicle type"],
+        query2: ["Find all delivery zones a given coordinate belongs to", "Find all service areas covering a given address", "Find all coverage polygons intersecting a route", "Find all geo-fenced regions containing a point"],
+        query3: ["Find routes where any waypoint is within a given polygon", "Find trips that passed through a specific neighborhood", "Find deliveries that crossed a restricted zone", "Find rides with any stop within a surge area"],
+        dbEngine: ["Aurora PostgreSQL", "PostgreSQL 16", "Aurora PostgreSQL Limitless", "RDS PostgreSQL"],
+        writeRate: ["2M", "5M", "1M", "500K"]
+    },
+    expectedAreas: [
+        "PostGIS and GiST indexes for spatial queries: R-tree internals, bounding box approximation, GiST vs. SP-GiST vs. BRIN selection",
+        "Index maintenance under high write load: bloat from continuous updates, HOT updates, fill factor tuning",
+        "Hybrid architecture: dedicated spatial search service for complex polygon queries while retaining Aurora for transactional consistency",
+        "Partial index strategy: indexing only active entities to reduce index size by 80%+, combined with expression indexes",
+        "Capacity planning: storage and IOPS cost of spatial indexes at scale, threshold for a dedicated spatial engine"
+    ]
+},
+{
+    id: 12,
+    category: "Indexing & Performance",
+    title: "Cross-Database Performance Orchestration",
+    difficulty: "Expert",
+    topics: ["Multi-tier performance architecture", "Cache invalidation at scale", "Search synchronization"],
+    prompt: "Your {platform} uses {primaryDB} (source of truth), {cacheDB} (hot data cache), and {searchDB} (product search). The architecture serves {rps} requests/second at peak. You have three systemic problems: (1) cache invalidation lag causing {stalePct}% of users to see stale {staleEntity} after updates, (2) {searchDB} index lag causing {searchIssue} for up to {searchLag} seconds, (3) cache stampedes when {stampedeScenario}. Design solutions for all three.",
+    variations: {
+        platform: ["e-commerce platform", "marketplace", "content platform", "travel booking site"],
+        primaryDB: ["Aurora", "Aurora PostgreSQL", "Aurora MySQL", "RDS PostgreSQL"],
+        cacheDB: ["ElastiCache", "Redis Cluster", "Memcached", "DAX"],
+        searchDB: ["OpenSearch", "Elasticsearch", "CloudSearch", "Algolia"],
+        rps: ["500K", "1M", "250K", "750K"],
+        stalePct: ["2", "5", "3", "8"],
+        staleEntity: ["prices after a promotional update", "availability after a stock change", "content after an editorial update", "rates after a pricing adjustment"],
+        searchIssue: ["out-of-stock products appearing in search results", "deleted listings still searchable", "updated prices not reflected in search", "sold-out items ranking highly"],
+        searchLag: ["8", "15", "5", "30"],
+        stampedeScenario: ["popular products go viral", "flash sales launch", "featured items get homepage placement", "holiday traffic spikes"]
+    },
+    expectedAreas: [
+        "Cache invalidation architecture: event-driven invalidation via change streams, write-through vs. cache-aside per entity type",
+        "Search synchronization: CDC pipeline latency analysis, batching vs. real-time indexing, compensating read-through for critical fields",
+        "Cache stampede prevention: probabilistic early expiration (PER), mutex-based warming, stale-while-revalidate",
+        "Consistency level design: per-field staleness budgets communicated via API response headers",
+        "Holistic observability: cross-tier consistency monitoring, alerting on consistency drift, automated remediation"
+    ]
+},
+{
+    id: 13,
+    category: "Indexing & Performance",
+    title: "Performance SLA Architecture Across Multi-Tier Storage",
+    difficulty: "Expert",
+    topics: ["Storage tiering", "SLA contractualization", "Performance budgets", "Capacity modeling"],
+    prompt: "You are designing the storage and performance architecture for a {industry} platform with strict SLAs: p99 < {tier1_latency} for {tier1_op}, p99 < {tier2_latency} for {tier2_op}, p99 < {tier3_latency} for {tier3_op}, and p999 < {tier4_latency} for {tier4_op}. The data set is {dataSize} growing at {growthRate}/day. Design the multi-tier storage architecture and explain how you guarantee each SLA tier.",
+    variations: {
+        industry: ["financial services", "healthcare", "insurance", "trading"],
+        tier1_latency: ["5ms", "3ms", "10ms", "2ms"],
+        tier1_op: ["account balance reads", "patient record lookups", "policy status checks", "position queries"],
+        tier2_latency: ["50ms", "30ms", "100ms", "75ms"],
+        tier2_op: ["transaction history (last 90 days)", "visit history (last 6 months)", "claims history (last year)", "trade history (last quarter)"],
+        tier3_latency: ["500ms", "1 second", "2 seconds", "750ms"],
+        tier3_op: ["historical statements (>90 days)", "archived records (>6 months)", "historical claims (>1 year)", "legacy trade records"],
+        tier4_latency: ["2s", "5s", "3s", "10s"],
+        tier4_op: ["regulatory reporting queries", "compliance audit queries", "actuarial analysis queries", "risk calculation queries"],
+        dataSize: ["50TB", "100TB", "20TB", "200TB"],
+        growthRate: ["500GB", "1TB", "200GB", "2TB"]
+    },
+    expectedAreas: [
+        "Storage tier design: NVMe-backed Aurora for hot data, S3-backed columnar storage for cold data, Redshift Spectrum for regulatory reporting",
+        "Performance guarantee mechanisms: dedicated read replica pools per SLA tier, query routing with timeout enforcement, circuit breakers",
+        "Data lifecycle management: automated archival, partition pruning for tier boundaries, cross-tier query detection and rejection",
+        "Capacity modeling: projecting IOPS at current + 3x growth, storage cost optimization through compression and tiering",
+        "SLA contractualization: translating p99/p999 into user-facing commitments, monitoring at 80% of SLA budget, escalation procedures"
+    ]
+},
+{
+    id: 14,
+    category: "Indexing & Performance",
+    title: "Self-Healing Performance System Design",
+    difficulty: "Expert",
+    topics: ["Automated remediation", "Anomaly detection", "Adaptive query management", "Chaos engineering"],
+    prompt: "Your database infrastructure serves {teamCount} teams and {serviceCount} production services. Your on-call engineers spend {oncallPct}% of their time on performance incidents that follow the same patterns: {patterns}. Design a self-healing database performance system that detects, diagnoses, and auto-remediates these patterns without human intervention, while providing confidence that automation does not make things worse.",
+    variations: {
+        teamCount: ["100", "80", "150", "60"],
+        serviceCount: ["400", "300", "500", "200"],
+        oncallPct: ["60", "70", "50", "75"],
+        patterns: ["missing indexes after schema changes, autovacuum falling behind, parameter store bloat, and runaway analytical queries", "connection pool exhaustion, query plan regressions after deployments, table bloat, and long-running transactions", "statistics staleness, lock contention spikes, replication lag cascades, and temp table disk spills"]
+    },
+    expectedAreas: [
+        "Anomaly detection: time-series analysis of pg_stat_statements, autovacuum metrics, wait event distributions; baseline modeling",
+        "Automated remediation playbooks: ANALYZE for statistics, autovacuum tuning, query termination for runaway sessions, candidate index suggestions",
+        "Human-in-the-loop vs. fully automated: risk classification (low/medium/high), audit trail of all automated actions",
+        "Chaos engineering integration: deliberately injecting degradations in staging to validate self-healing; game days",
+        "Organizational trust building: dashboards, weekly summaries, feedback mechanism for false positives"
+    ]
+},
+{
+    id: 15,
+    category: "Indexing & Performance",
+    title: "Capacity Planning and Performance Modeling for 10x Growth",
+    difficulty: "Expert",
+    topics: ["Capacity planning", "Performance modeling", "Growth projections", "Scaling inflection points"],
+    prompt: "Your {dbEngine} cluster currently handles {currentTPS} TPS with p99 latency of {currentLatency}. The business forecasts {growthFactor}x user growth over {timeline} months. Your current architecture is {currentArch}. You have been asked to present a capacity plan to leadership that guarantees current SLAs at {growthFactor}x scale, identifies architectural inflection points, and provides a phased investment roadmap. Build the plan.",
+    variations: {
+        dbEngine: ["Aurora", "Aurora PostgreSQL", "Aurora MySQL", "RDS PostgreSQL"],
+        currentTPS: ["15K", "25K", "10K", "40K"],
+        currentLatency: ["80ms", "50ms", "120ms", "30ms"],
+        growthFactor: ["10", "15", "8", "20"],
+        timeline: ["18", "12", "24", "15"],
+        currentArch: ["a single primary + 2 read replicas", "a primary + 4 read replicas with ProxySQL", "a multi-AZ primary + 3 replicas", "a primary + 1 replica with connection pooling"]
+    },
+    expectedAreas: [
+        "Capacity modeling methodology: identifying binding constraint at each scale tier (CPU, IOPS, connections, replication lag)",
+        "Scaling phases: vertical scale + replicas, connection pooling + caching expansion, sharding evaluation or Aurora Limitless",
+        "Architectural inflection points: utilization thresholds that trigger each phase, with cost modeling for transitions",
+        "Risk and assumptions: which assumptions the model is most sensitive to; non-uniform growth scenarios",
+        "Presenting to non-technical leadership: translating capacity into business risk, investment ROI, decision timeline"
+    ]
+},
+{
+    id: 16,
+    category: "Transactions & Concurrency",
+    title: "Designing Novel Consistency Models for a Business Domain",
+    difficulty: "Expert",
+    topics: ["Consistency model design", "Bounded staleness", "CALM theorem", "CRDTs"],
+    prompt: "You are building a {appType} (think {analogy}, but for {domain}). Multiple users can concurrently edit {editTarget}. Changes must be visible to all collaborators within {visibilityWindow}, individual user sessions must never see their own changes rolled back, and at end of {reconciliationPeriod} the shared {artifact} must be fully consistent. No existing database consistency model fits perfectly. Design a custom consistency model and the database architecture to implement it.",
+    variations: {
+        appType: ["collaborative editing platform", "real-time planning tool", "shared workspace application", "multi-user design system"],
+        analogy: ["Google Docs", "Figma", "Notion", "Miro"],
+        domain: ["structured financial data", "project schedules", "inventory planning", "resource allocation"],
+        editTarget: ["cells in a shared spreadsheet", "tasks in a shared timeline", "allocations in a shared budget", "blocks in a shared document"],
+        visibilityWindow: ["500ms", "1 second", "200ms", "2 seconds"],
+        reconciliationPeriod: ["the day", "each session", "each sync window", "the planning cycle"],
+        artifact: ["document", "plan", "budget", "workspace"]
+    },
+    expectedAreas: [
+        "Consistency spectrum analysis: per-session monotonic reads + eventual global consistency placement",
+        "CRDT evaluation for structured data: G-Counter for aggregations, LWW-Register for cell values, operational transforms",
+        "Session-level consistency via client-side state tracking: vector clocks or hybrid logical clocks for causal ordering",
+        "Database architecture: event sourcing append-only log as authoritative state, materialized views per session, periodic reconciliation",
+        "Failure scenarios: network partition during collaboration, reconciliation after reconnection, UX implications"
+    ]
+},
+{
+    id: 17,
+    category: "Transactions & Concurrency",
+    title: "Multi-Region Transaction Coordination with Regulatory Constraints",
+    difficulty: "Expert",
+    topics: ["Multi-region transactions", "Consensus protocols", "Latency budget", "Regulatory compliance"],
+    prompt: "Your {platform} processes transactions that span {regionCount} AWS regions ({regions}) due to regulatory requirements: certain transactions must be approved by a compliance service in {complianceRegion} before they can be committed in {primaryRegion}. Round-trip latency between regions is {latency}. Your SLA requires transaction commit in under {slaTarget} p99. Your current {protocol} implementation has {currentLatency} p99. Design an architecture that meets the SLA without violating regulatory requirements.",
+    variations: {
+        platform: ["financial trading platform", "cross-border payment system", "international remittance service", "multi-jurisdiction insurance platform"],
+        regionCount: ["3", "4", "5", "3"],
+        regions: ["us-east-1, eu-west-1, ap-southeast-1", "us-east-1, eu-central-1, ap-northeast-1, sa-east-1", "us-west-2, eu-west-2, ap-southeast-2"],
+        complianceRegion: ["EU", "Singapore", "London", "Frankfurt"],
+        primaryRegion: ["US", "US-East", "APAC", "Americas"],
+        latency: ["80-150ms", "100-200ms", "60-120ms", "120-180ms"],
+        slaTarget: ["200ms", "300ms", "150ms", "250ms"],
+        protocol: ["two-phase commit", "synchronous replication", "distributed lock", "consensus-based"],
+        currentLatency: ["350ms", "500ms", "400ms", "450ms"]
+    },
+    expectedAreas: [
+        "Protocol analysis: why 2PC fails here (blocking, coordinator SPOF, cross-region latency doubles), constraints ruling out fully async",
+        "Optimized consensus: Paxos/Raft with leader placement, parallel prepare phases, speculative execution for predictable patterns",
+        "Regulatory constraint modeling: distinguishing 'must approve' (synchronous) from 'must be notified' (async post-commit acceptable)",
+        "Latency budget decomposition: network RTT, serialization, lock wait, coordination overhead - addressable vs. fixed",
+        "Fallback and degraded mode: what happens when compliance service is unavailable? Block all? Fail open? Queue?"
+    ]
+},
+{
+    id: 18,
+    category: "Transactions & Concurrency",
+    title: "Building a Transaction Framework as a Platform Capability",
+    difficulty: "Expert",
+    topics: ["Platform design", "Saga framework", "Transactional outbox", "Developer experience"],
+    prompt: "Your organization has {serviceCount} microservices, and {incidentCount} production incidents in the last quarter were caused by distributed transaction failures: partial state updates, missing compensating transactions, and idempotency bugs. The CTO has assigned you to build a centralized distributed transaction framework that other teams adopt. The framework must handle saga orchestration, compensating transactions, and idempotency - and must be simple enough that a new team can integrate in under {integrationTime}. Design the framework and its adoption strategy.",
+    variations: {
+        serviceCount: ["50", "80", "30", "100"],
+        incidentCount: ["12", "20", "8", "15"],
+        integrationTime: ["a day", "a few hours", "half a day", "two days"]
+    },
+    expectedAreas: [
+        "Core framework design: transactional outbox as reliability foundation, saga state machine, compensation registry with automatic rollback",
+        "Developer experience: declarative saga definition, built-in idempotency via saga instance IDs, standardized compensating transaction interface, local testing utilities",
+        "Integration patterns: SDK-based vs. sidecar vs. service mesh; addressing 'is my architecture wrong?' question",
+        "Observability: saga execution traces, step latency histograms, compensation rate metrics, per-team dashboards",
+        "Adoption strategy: early adopters, case studies, migration guide for existing sagas, governance model for framework evolution"
+    ]
+},
+{
+    id: 19,
+    category: "Transactions & Concurrency",
+    title: "Graceful Consistency Degradation Under Extreme Load",
+    difficulty: "Expert",
+    topics: ["Adaptive consistency", "Load shedding", "Consistency knobs", "SLA-aware degradation"],
+    prompt: "Your global {platform} guarantees strong consistency (serializable isolation) for all transactions. During a {event}, write throughput is {multiplier}x normal, causing serializable isolation to create {abortRate}% transaction abort rates due to serialization conflicts. The platform team is considering dropping to READ COMMITTED, but the {securityTeam} warns that weaker isolation could enable {attackType}. Design a consistency degradation strategy that reduces abort rates without exposing the platform to {riskType}.",
+    variations: {
+        platform: ["payments platform", "trading platform", "inventory system", "booking platform"],
+        event: ["major global sale event", "market opening bell", "product launch", "holiday booking rush"],
+        multiplier: ["50", "100", "30", "75"],
+        abortRate: ["40", "60", "35", "50"],
+        securityTeam: ["fraud team", "risk management", "security team", "compliance team"],
+        attackType: ["double-spend attacks", "duplicate trades", "overselling", "double-booking"],
+        riskType: ["fraud risk", "financial risk", "inventory risk", "booking conflicts"]
+    },
+    expectedAreas: [
+        "Conflict analysis: identifying specific serialization conflicts and whether each is fraud-relevant or merely a performance concern",
+        "Selective isolation: serializable only for fraud-sensitive operations, READ COMMITTED for non-sensitive aggregations",
+        "Application-level serializability: optimistic locking with version numbers, compare-and-swap for critical paths",
+        "Load shedding strategy: rate limiting at API gateway, prioritizing transaction types by revenue impact, virtual queues",
+        "Real-time fraud signal integration: increasing fraud detection sensitivity during high-load, automatic revert to strong isolation when load normalizes"
+    ]
+},
+{
+    id: 20,
+    category: "Distributed Databases & Scalability",
+    title: "Multi-Database Orchestration: Knowing When to Use What",
+    difficulty: "Expert",
+    topics: ["Database selection", "Architectural judgment", "Anti-pattern recognition", "Organizational standardization"],
+    prompt: "You are reviewing the architecture of a new product's data layer. The team has proposed using {dbCount} different databases: {dbList}. Each choice was made independently by different engineers with no cross-team coordination. As the reviewing principal engineer, how do you evaluate this architecture? What would you change, and how do you justify each decision to engineers who are deeply attached to their choices?",
+    variations: {
+        dbCount: ["6", "7", "5", "8"],
+        dbList: ["DynamoDB for user sessions, Aurora for orders, Neptune for social graph, Elasticsearch for search, Cassandra for event logs, and Redis for rate limiting", "Aurora for accounts, MongoDB for content, Redis for sessions, OpenSearch for discovery, DynamoDB for events, Cassandra for metrics, and Neptune for recommendations", "DynamoDB for profiles, Aurora for transactions, OpenSearch for catalog, Redis for caching, TimestreamDB for metrics, and Neptune for fraud detection"]
+    },
+    expectedAreas: [
+        "Architecture evaluation framework: access patterns, consistency requirements, operational complexity, team expertise, and cost",
+        "Consolidation opportunities: identifying databases solving the same problem twice; evaluating merge candidates",
+        "When NOT to consolidate: cases where simplicity gain does not justify migration cost or capability loss",
+        "Organizational dynamics: acknowledging engineers' investment, framing feedback constructively, proposing ADR process",
+        "Long-term maintenance tax: calculating operational burden per database type (on-call, patching, specialist knowledge)"
+    ]
+},
+{
+    id: 21,
+    category: "Distributed Databases & Scalability",
+    title: "Active-Active Multi-Region Global Data Platform",
+    difficulty: "Expert",
+    topics: ["Active-active replication", "Conflict resolution", "Global consistency", "Latency optimization"],
+    prompt: "Your company is expanding from {currentScope} to a global product. The CEO has mandated \"active-active multi-region\" - every region must serve reads AND writes, with no single region being the \"primary.\" You have {userCount} user records and process {writeRate} writes/second globally. The current {currentDB} primary is in {currentRegion}. Walk me through your architectural decision process, the trade-offs you will explicitly make, and the use cases where active-active actually makes the problem harder.",
+    variations: {
+        currentScope: ["US-only", "single-region", "North America only", "EU-only"],
+        userCount: ["200M", "500M", "100M", "1B"],
+        writeRate: ["50K", "100K", "30K", "200K"],
+        currentDB: ["Aurora", "Aurora PostgreSQL", "Aurora MySQL", "RDS PostgreSQL"],
+        currentRegion: ["us-east-1", "us-west-2", "eu-west-1", "ap-southeast-1"]
+    },
+    expectedAreas: [
+        "Honest assessment: most 'active-active' systems are actually active-passive with fast failover; true active-active requires conflict resolution",
+        "Conflict resolution strategy: LWW for profile updates, operation-based CRDTs for counters, semantic resolution for financial transactions",
+        "Database technology evaluation: Aurora Global Database, CockroachDB, YugabyteDB, DynamoDB Global Tables - capabilities and limitations",
+        "Use cases where active-active makes things worse: financial transactions, inventory, anything requiring strict ordering",
+        "Progressive architecture: starting active-passive, adding active-active for read-safe workloads first, incrementally extending"
+    ]
+},
+{
+    id: 22,
+    category: "Distributed Databases & Scalability",
+    title: "Building a Database Migration Platform",
+    difficulty: "Expert",
+    topics: ["Platform engineering", "Migration automation", "Risk reduction", "Organizational scale"],
+    prompt: "Your organization runs {dbCount} production databases and executes approximately {migrationCount} schema migrations per quarter. The current process: engineers SSH into production, run {migrationTool} scripts manually, and hope for the best. The error rate is {errorRate}% ({failCount} failed migrations per quarter), each causing an average of {downtime} minutes of downtime. You have been asked to build a Database Migration Platform. Design it.",
+    variations: {
+        dbCount: ["200", "300", "150", "500"],
+        migrationCount: ["800", "1200", "500", "1500"],
+        migrationTool: ["Liquibase", "Flyway", "custom SQL", "Alembic"],
+        errorRate: ["3", "5", "4", "6"],
+        failCount: ["24", "60", "20", "90"],
+        downtime: ["45", "60", "30", "90"]
+    },
+    expectedAreas: [
+        "Platform architecture: submission portal, pre-flight validation engine, staged execution (dev, staging, canary, production) with automated gates",
+        "Risk scoring model: classifying migrations by table size, operation type, FK dependency count, estimated lock duration",
+        "Automated pre-flight checks: table size queries, lock wait estimation, replication lag baseline, rollback script validation",
+        "Execution safety: progress monitoring with automatic abort on replication lag spike, connection draining, post-migration validation",
+        "Measuring success: migration failure rate target (<0.5%), duration, rollback frequency, developer time saved"
+    ]
+},
+{
+    id: 23,
+    category: "Distributed Databases & Scalability",
+    title: "Database Abstraction Layer for Organizational Velocity",
+    difficulty: "Expert",
+    topics: ["Abstraction layer design", "Multi-database portability", "Leaky abstractions"],
+    prompt: "Your engineering organization has {serviceCount} services directly coupled to specific database implementations (raw SQL, DynamoDB SDK calls, etc.). When you want to migrate {migrationCount} services from {sourceDB} to {targetDB} (for {reason}), each team must independently refactor their data access code. You are proposing a Data Access Layer (DAL) that abstracts the underlying database. However, {criticCount} staff engineers argue that DALs always become leaky abstractions that hide performance problems. Design the DAL architecture and directly address their concerns.",
+    variations: {
+        serviceCount: ["200", "150", "300", "100"],
+        migrationCount: ["50", "80", "30", "100"],
+        sourceDB: ["DynamoDB", "MongoDB", "Cassandra", "Aurora MySQL"],
+        targetDB: ["Aurora", "Aurora PostgreSQL", "DynamoDB", "Aurora MySQL"],
+        reason: ["cost reasons", "consistency requirements", "operational simplification", "performance requirements"],
+        criticCount: ["three", "four", "two", "five"]
+    },
+    expectedAreas: [
+        "DAL design principles: thin abstraction, operation-level routing, explicit escape hatches for database-specific behavior",
+        "Addressing 'leaky abstraction' argument: progressive disclosure, exposing database-specific capabilities as opt-in extensions",
+        "Migration path design: dual-write support, configurable read routing, traffic shadowing for validation before cutover",
+        "Organizational adoption: automated code transformation, performance parity guarantees, deprecation timeline for direct access",
+        "When NOT to build a DAL: conditions where it adds more complexity than it removes; standardization as superior alternative"
+    ]
+},
+{
+    id: 24,
+    category: "Distributed Databases & Scalability",
+    title: "Chaos Engineering and Resilience Testing for Data Systems",
+    difficulty: "Expert",
+    topics: ["Chaos engineering", "Data resilience", "Failure injection", "Recovery validation"],
+    prompt: "Your data platform serves {serviceCount} production services. You have Aurora failover, automated backups, and read replicas configured - but you have never actually tested them under realistic production load. The last Aurora failover in a similar company caused {downtimeMin} minutes of downtime despite having identical infrastructure. Design a comprehensive chaos engineering and resilience testing program for your data systems.",
+    variations: {
+        serviceCount: ["150", "200", "100", "300"],
+        downtimeMin: ["18", "25", "12", "30"]
+    },
+    expectedAreas: [
+        "Failure taxonomy: Aurora failover, AZ failure, network partition, storage exhaustion, connection pool saturation, data corruption - each needing different experiments",
+        "Chaos experiment design: hypothesis-driven experiments, blast radius controls, automated abort conditions",
+        "Connection pool behavior under failover: stale connections as the most common failure mode; testing at 90% pool saturation",
+        "Game day design: structured exercises with cross-team participation, role assignments, communication protocols, blameless retrospectives",
+        "Continuous resilience testing: automated low-blast-radius experiments weekly in production, resilience score dashboards, regression detection"
+    ]
+},
+{
+    id: 25,
+    category: "Distributed Databases & Scalability",
+    title: "Build vs. Buy: Database Infrastructure Decision at Organizational Scale",
+    difficulty: "Expert",
+    topics: ["Build vs. buy framework", "Total cost of ownership", "Vendor lock-in", "Make-or-buy analysis"],
+    prompt: "Your company has grown to {engineerCount} engineers and is spending ${currentSpend}M/year on {currentService}. A staff engineer proposes building a self-managed PostgreSQL fleet on EC2 with custom storage management, estimating ${savingsEstimate}M/year in savings. Another team wants to migrate to {altPlatform} for all analytics. A third team wants to evaluate {newDB}. You are the principal engineer who must evaluate all three proposals and present a recommendation to the CTO. How do you structure this analysis?",
+    variations: {
+        engineerCount: ["500", "800", "300", "1000"],
+        currentSpend: ["4", "6", "3", "8"],
+        currentService: ["AWS RDS/Aurora", "managed database services", "Aurora + Redshift", "RDS + DynamoDB"],
+        savingsEstimate: ["1.5", "2", "1", "2.5"],
+        altPlatform: ["Snowflake", "Databricks", "BigQuery", "Clickhouse Cloud"],
+        newDB: ["CockroachDB", "TiDB", "YugabyteDB", "PlanetScale"]
+    },
+    expectedAreas: [
+        "TCO framework beyond infrastructure cost: engineering time, opportunity cost, incident cost, insurance value of managed service SLAs",
+        "Self-managed evaluation: labor cost of DBA FTEs, hidden costs of Aurora vs. self-managed, break-even analysis",
+        "Analytics platform evaluation: per-query pricing risk, vendor lock-in severity, migration effort for existing dashboards",
+        "NewSQL evaluation: multi-region capability, PostgreSQL wire compatibility vs. semantic differences, retraining cost",
+        "Recommendation structure for CTO: separating decisions, quantifying cost and risk, identifying reversible vs. hard-to-undo decisions, time-boxed POC"
+    ]
+}
+];
+
+
+// SDE III Calibration Guide - AWS Databases
+const sde3Calibration = {
+    dimensions: [
+        { name: "Technical Depth", weight: "30%" },
+        { name: "Problem Solving Approach", weight: "25%" },
+        { name: "System Design Thinking", weight: "30%" },
+        { name: "Communication", weight: "15%" }
+    ],
+    ratings: {
+        "SQL & Query Optimization": {
+            SH: "Proactively redesigns the query architecture (e.g., proposes federation vs. materialization trade-off), identifies cost model misestimation root causes without hints, and recommends when NOT to use a specific optimization given organizational constraints",
+            H: "Diagnoses cross-system query performance issues, rewrites queries considering planner behavior and engine-specific optimizations, and identifies statistics issues across heterogeneous data stores",
+            NH: "Can optimize a single-database query but cannot reason about cross-service query performance, federation trade-offs, or query engine migration strategies",
+            SNH: "Cannot read a query plan or explain why an index is not being used; no awareness of planner cost models or multi-database query architecture"
+        },
+        "Database Design & Normalization": {
+            SH: "Designs organization-wide data platform architectures (data mesh, polyglot persistence governance, cross-team schema evolution frameworks); considers regulatory compliance and data residency as first-class design constraints",
+            H: "Designs schemas that account for multi-team consumption, proposes schema migration strategies with backward compatibility, and makes polyglot persistence recommendations with clear trade-off justification",
+            NH: "Produces clean schemas for single-service use cases but cannot reason about multi-team schema governance, evolutionary architecture, or compliance constraints",
+            SNH: "Cannot model multi-entity relationships or explain normalization trade-offs; schema designs have obvious flaws for even moderate scale"
+        },
+        "Indexing & Performance": {
+            SH: "Designs self-healing performance systems with automated remediation; builds capacity models for 10x growth with inflection point analysis; evaluates when a specialized index structure is more appropriate than extending the primary database",
+            H: "Architects multi-tier performance systems (primary + cache + search) with coherent invalidation strategies; designs index structures for novel access patterns; conducts capacity planning with documented assumptions",
+            NH: "Can optimize indexes for known query patterns but cannot design cross-system performance architectures or reason about performance SLA guarantees across storage tiers",
+            SNH: "Cannot explain write amplification, index bloat, or MVCC-related performance degradation; no understanding of multi-tier storage architecture"
+        },
+        "Transactions & Concurrency": {
+            SH: "Designs novel consistency models for specific business domains; builds distributed transaction frameworks as platform capabilities; reasons about regulatory constraints on transaction protocols; designs graceful consistency degradation under extreme load",
+            H: "Selects and justifies consistency models for complex multi-system scenarios; designs saga orchestration with compensating transactions; identifies subtle race conditions in distributed contexts and proposes targeted mitigations",
+            NH: "Understands isolation levels and saga patterns conceptually but cannot design consistency models for novel domains or build transaction frameworks for organizational adoption",
+            SNH: "Cannot explain MVCC internals or distributed transaction trade-offs; treats all consistency problems as solvable with SERIALIZABLE isolation"
+        },
+        "Distributed Databases & Scalability": {
+            SH: "Builds organizational database platforms (migration platform, DAL, governance frameworks); makes rigorous build-vs-buy recommendations with full TCO analysis; designs resilience testing programs; proactively identifies when active-active makes the problem harder",
+            H: "Designs active-active multi-region architectures with conflict resolution strategies; evaluates multi-database orchestration with clear 'when NOT to use' criteria; designs chaos engineering experiments for data systems",
+            NH: "Can design basic distributed systems (sharding, replication) but cannot reason about organizational-scale database platforms, build-vs-buy trade-offs, or chaos engineering for data systems",
+            SNH: "No awareness of distributed database concepts beyond buzzwords; cannot reason about CAP theorem in practical scenarios or design a resharding strategy"
+        }
+    },
+    overallRatings: {
+        SH: {
+            label: "Strong Hire",
+            indicators: [
+                "Proactively reasons about database engine internals and connects them to architectural decisions",
+                "Designs platform capabilities, not just point solutions; proposes frameworks enabling other teams",
+                "Immediately defines scope, stakeholders, and constraints at the organizational level before proposing solutions",
+                "Challenges the problem framing itself when the stated question has a flawed assumption",
+                "Discusses governance, adoption strategy, and organizational change management as integral parts of the design"
+            ]
+        },
+        H: {
+            label: "Hire",
+            indicators: [
+                "Correctly identifies root causes at the systems level and explains the internal mechanism behind failures",
+                "Proposes architecturally sound solutions with trade-off analysis across 2-3 dimensions; considers operational burden",
+                "Proactively asks about organizational context before proposing solutions; self-directs problem framing",
+                "Makes at least one explicit 'when NOT to use this' judgment with clear conditions",
+                "Considers long-term maintenance burden and operational cost of architectural choices"
+            ]
+        },
+        NH: {
+            label: "No Hire",
+            indicators: [
+                "Correctly identifies problems at the surface level but cannot explain the underlying mechanism",
+                "Proposes solutions that work for a single service but do not account for organizational-scale impact",
+                "Jumps to implementation without establishing organizational context or stakeholder requirements",
+                "Treats follow-up constraints as blocking obstacles rather than design inputs to incorporate",
+                "Does not raise build-vs-buy considerations or platform design opportunities"
+            ]
+        },
+        SNH: {
+            label: "Strong No Hire",
+            indicators: [
+                "Cannot reason about database internals beyond surface-level descriptions",
+                "Does not understand distributed systems fundamentals: CAP theorem, replication lag, sharding",
+                "No structured approach to problem decomposition; random exploration or silence on trade-offs",
+                "Unable to engage with organizational-scale problems; treats all as single-service scenarios",
+                "Cannot articulate architectural reasoning in a structured way"
+            ]
+        }
+    }
+};
+
+
+function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+function applyVariations(template, variations) {
+    var result = template;
+    for (var key in variations) {
+        if (variations.hasOwnProperty(key)) {
+            var value = pickRandom(variations[key]);
+            var regex = new RegExp("\\{" + key + "\\}", "g");
+            result = result.replace(regex, value);
+        }
+    }
+    return result;
+}
+function generateQuestion(level) {
+    var outputEl = document.getElementById(level + "-output");
+    var questions, calibration;
+    if (level === "sde2") {
+        questions = sde2Questions;
+        calibration = sde2Calibration;
+    } else {
+        questions = sde3Questions;
+        calibration = sde3Calibration;
+    }
+    var question = pickRandom(questions);
+    var variedPrompt = applyVariations(question.prompt, question.variations);
+    var categoryRatings = calibration.ratings[question.category];
+    var html = buildQuestionHTML(question, variedPrompt, categoryRatings, calibration);
+    outputEl.innerHTML = html;
+    outputEl.classList.add("active");
+    var card = outputEl.querySelector(".question-card");
+    if (card) { card.classList.add("spin-animation"); setTimeout(function(){card.classList.remove("spin-animation");}, 600); }
+}
+function buildQuestionHTML(question, variedPrompt, categoryRatings, calibration) {
+    var topicsHTML = question.topics.map(function(t){return "<span>"+t+"</span>";}).join("");
+    var areasHTML = question.expectedAreas.map(function(a){return "<li>"+a+"</li>";}).join("");
+    var categoryRatingsHTML = "";
+    if (categoryRatings) {
+        categoryRatingsHTML = '<div class="rating-grid">' +
+            '<div class="rating-row"><span class="rating-label rating-sh">Strong Hire</span><span class="rating-desc">'+categoryRatings.SH+'</span></div>' +
+            '<div class="rating-row"><span class="rating-label rating-h">Hire</span><span class="rating-desc">'+categoryRatings.H+'</span></div>' +
+            '<div class="rating-row"><span class="rating-label rating-nh">No Hire</span><span class="rating-desc">'+categoryRatings.NH+'</span></div>' +
+            '<div class="rating-row"><span class="rating-label rating-snh">Strong No Hire</span><span class="rating-desc">'+categoryRatings.SNH+'</span></div>' +
+            '</div>';
+    }
+    var overallRatings = calibration.overallRatings;
+    var overallHTML = "";
+    var keys = ["SH","H","NH","SNH"];
+    var cssMap = {SH:"rating-sh",H:"rating-h",NH:"rating-nh",SNH:"rating-snh"};
+    for (var i=0;i<keys.length;i++) {
+        var k = keys[i];
+        var data = overallRatings[k];
+        var indicators = data.indicators.slice(0,3).map(function(x){return "<li>"+x+"</li>";}).join("");
+        overallHTML += '<div class="rating-row"><span class="rating-label '+cssMap[k]+'">'+data.label+'</span><span class="rating-desc"><ul style="padding-left:1rem;margin:0">'+indicators+'</ul></span></div>';
+    }
+    return '<div class="question-card"><h3>Q'+question.id+": "+question.title+'</h3>' +
+        '<div class="question-meta"><span>'+question.category+'</span><span>'+question.difficulty+'</span>'+topicsHTML+'</div>' +
+        '<div class="question-prompt">'+variedPrompt+'</div>' +
+        '<div class="expected-areas"><h4>Expected Discussion Areas:</h4><ul>'+areasHTML+'</ul></div>' +
+        '<div class="variation-note">This question has been automatically varied from the base template. Core competency and difficulty level remain unchanged.</div></div>' +
+        '<div class="calibration-card"><h3>Calibration Guide - '+question.category+'</h3>'+categoryRatingsHTML +
+        '<div class="overall-rubric"><h4>Overall Rating Indicators</h4><div class="rating-grid">'+overallHTML+'</div></div></div>';
+}
+</script>
+</body>
+</html>
