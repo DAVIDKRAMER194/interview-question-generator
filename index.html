@@ -48,34 +48,15 @@ h1{text-align:center;font-size:1.8rem;margin-bottom:.5rem;color:#2dd4bf}
 .overall-rubric .rating-row{background:#162616}
 .spin-animation{animation:spin .5s ease-out}
 @keyframes spin{0%{transform:rotateY(0);opacity:.5}50%{transform:rotateY(90deg);opacity:0}100%{transform:rotateY(0);opacity:1}}
-.scoring-card{background:#1a2535;border:1px solid #2a4060;border-radius:10px;padding:1.5rem;margin-top:1.5rem}
-.scoring-card h3{color:#7dd3fc;margin-bottom:.5rem;font-size:1.05rem}
-.scoring-instructions{color:#9ca3af;font-size:.82rem;margin-bottom:1rem;line-height:1.4}
-.checklist-section{margin-bottom:1.25rem}
-.checklist-section h4{color:#93c5fd;font-size:.88rem;margin-bottom:.5rem;padding-bottom:.3rem;border-bottom:1px solid #2a3441}
-.checklist-item{display:flex;align-items:flex-start;gap:.5rem;padding:.4rem .5rem;border-radius:4px;cursor:pointer;font-size:.84rem;color:#d1d5db;line-height:1.4;margin-bottom:.25rem}
-.checklist-item:hover{background:#232b35}
-.checklist-item input[type="checkbox"]{margin-top:.2rem;flex-shrink:0;width:16px;height:16px;cursor:pointer;accent-color:#2563eb}
-.signal-tag{font-size:.65rem;font-weight:700;padding:.1rem .4rem;border-radius:3px;flex-shrink:0;margin-top:.1rem}
-.tag-sh{background:#166534;color:#bbf7d0}
-.tag-h{background:#1e40af;color:#bfdbfe}
-.tag-nh{background:#92400e;color:#fed7aa}
-.tag-snh{background:#7f1d1d;color:#fecaca}
-.score-btn{margin-top:1rem;padding:.7rem 2rem;border:none;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;background:#0d9488;color:#fff;transition:all .2s}
-.score-btn:hover{background:#0f766e;transform:scale(1.02)}
-.score-result{margin-top:1rem}
-.result-banner{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-radius:8px;margin-bottom:.75rem}
-.inclined-yes{background:#052e16;border:2px solid #16a34a}
-.inclined-no{background:#2a0a0a;border:2px solid #dc2626}
-.result-decision{font-size:1.2rem;font-weight:800;letter-spacing:.05em}
-.inclined-yes .result-decision{color:#4ade80}
-.inclined-no .result-decision{color:#f87171}
-.result-rating{padding:.3rem .8rem;border-radius:6px;font-weight:700;font-size:.85rem}
-.result-justification{background:#1a2030;border-radius:8px;padding:1rem;border:1px solid #2a3441}
-.result-justification h4{color:#93c5fd;margin-bottom:.5rem;font-size:.88rem}
-.result-justification p{color:#d1d5db;font-size:.85rem;line-height:1.5;margin-bottom:.75rem}
-.result-breakdown{display:flex;gap:1rem;flex-wrap:wrap}
-.result-breakdown span{font-size:.78rem;padding:.2rem .6rem;background:#2a3441;border-radius:4px;color:#9ca3af}
+.notes-card{background:#1a2535;border:1px solid #2a4060;border-radius:10px;padding:1.5rem;margin-top:1.5rem}
+.notes-card h3{color:#7dd3fc;margin-bottom:.5rem;font-size:1.05rem}
+.notes-instructions{color:#9ca3af;font-size:.82rem;margin-bottom:1rem;line-height:1.5}
+.notes-input{width:100%;min-height:150px;background:#0f1419;border:1px solid #3a4450;border-radius:8px;padding:1rem;color:#e7e9ea;font-family:inherit;font-size:.9rem;line-height:1.5;resize:vertical}
+.notes-input::placeholder{color:#4b5563}
+.notes-input:focus{outline:none;border-color:#2563eb}
+.copy-btn{margin-top:1rem;padding:.7rem 2rem;border:none;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;background:#0d9488;color:#fff;transition:all .2s}
+.copy-btn:hover{background:#0f766e;transform:scale(1.02)}
+.copied-msg{margin-left:1rem;color:#4ade80;font-size:.85rem;font-weight:600;opacity:0;transition:opacity .3s}
 </style>
 </head>
 <body>
@@ -1465,8 +1446,8 @@ function buildQuestionHTML(question, variedPrompt, categoryRatings, calibration,
         var indicators = data.indicators.slice(0,3).map(function(x){return "<li>"+x+"</li>";}).join("");
         overallHTML += '<div class="rating-row"><span class="rating-label '+cssMap[k]+'">'+data.label+'</span><span class="rating-desc"><ul style="padding-left:1rem;margin:0">'+indicators+'</ul></span></div>';
     }
-    // Build scoring checklist
-    var checklistHTML = buildScoringChecklist(question, calibration, level);
+    // Build notes prompt section
+    var notesHTML = buildNotesSection(question, categoryRatings, calibration, level);
     return '<div class="question-card"><h3>Q'+question.id+": "+question.title+'</h3>' +
         '<div class="question-meta"><span>'+question.category+'</span><span>'+question.difficulty+'</span>'+topicsHTML+'</div>' +
         '<div class="question-prompt">'+variedPrompt+'</div>' +
@@ -1474,109 +1455,67 @@ function buildQuestionHTML(question, variedPrompt, categoryRatings, calibration,
         '<div class="variation-note">This question has been automatically varied from the base template. Core competency and difficulty level remain unchanged.</div></div>' +
         '<div class="calibration-card"><h3>Calibration Guide - '+question.category+'</h3>'+categoryRatingsHTML +
         '<div class="overall-rubric"><h4>Overall Rating Indicators</h4><div class="rating-grid">'+overallHTML+'</div></div></div>' +
-        checklistHTML;
+        notesHTML;
 }
-function buildScoringChecklist(question, calibration, level) {
-    var html = '<div class="scoring-card"><h3>Candidate Scoring Checklist</h3>';
-    html += '<p class="scoring-instructions">Check the boxes that apply based on the candidate\'s responses, then click "Calculate Rating" to get a recommendation.</p>';
-    // Section 1: Expected Discussion Areas covered
-    html += '<div class="checklist-section"><h4>Discussion Areas Covered</h4>';
-    for (var i=0; i<question.expectedAreas.length; i++) {
-        html += '<label class="checklist-item"><input type="checkbox" class="area-check" data-level="'+level+'"> <span>'+question.expectedAreas[i]+'</span></label>';
-    }
-    html += '</div>';
-    // Section 2: Behavioral indicators (from overall ratings - positive signals)
-    var shIndicators = calibration.overallRatings.SH.indicators;
-    var hIndicators = calibration.overallRatings.H.indicators;
-    html += '<div class="checklist-section"><h4>Positive Signals Observed</h4>';
-    // SH-level signals
-    for (var i=0; i<Math.min(3, shIndicators.length); i++) {
-        html += '<label class="checklist-item sh-signal"><input type="checkbox" class="signal-check" data-weight="3" data-level="'+level+'"> <span class="signal-tag tag-sh">SH</span> <span>'+shIndicators[i]+'</span></label>';
-    }
-    // H-level signals
-    for (var i=0; i<Math.min(3, hIndicators.length); i++) {
-        html += '<label class="checklist-item h-signal"><input type="checkbox" class="signal-check" data-weight="2" data-level="'+level+'"> <span class="signal-tag tag-h">H</span> <span>'+hIndicators[i]+'</span></label>';
-    }
-    html += '</div>';
-    // Section 3: Negative signals
-    var nhIndicators = calibration.overallRatings.NH.indicators;
-    var snhIndicators = calibration.overallRatings.SNH.indicators;
-    html += '<div class="checklist-section"><h4>Concerns Observed</h4>';
-    for (var i=0; i<Math.min(3, nhIndicators.length); i++) {
-        html += '<label class="checklist-item nh-signal"><input type="checkbox" class="concern-check" data-weight="-2" data-level="'+level+'"> <span class="signal-tag tag-nh">NH</span> <span>'+nhIndicators[i]+'</span></label>';
-    }
-    for (var i=0; i<Math.min(2, snhIndicators.length); i++) {
-        html += '<label class="checklist-item snh-signal"><input type="checkbox" class="concern-check" data-weight="-3" data-level="'+level+'"> <span class="signal-tag tag-snh">SNH</span> <span>'+snhIndicators[i]+'</span></label>';
-    }
-    html += '</div>';
-    html += '<button class="score-btn" onclick="calculateScore(\''+level+'\')">Calculate Rating</button>';
-    html += '<div id="'+level+'-result" class="score-result"></div>';
+function buildNotesSection(question, categoryRatings, calibration, level) {
+    var levelLabel = level === "sde2" ? "SDE II" : "SDE III";
+    var html = '<div class="notes-card">';
+    html += '<h3>Evaluate Candidate Response</h3>';
+    html += '<p class="notes-instructions">Paste your interviewer notes below, then click "Copy AI Prompt" to get a ready-to-use prompt that includes the calibration context. Paste it into your preferred AI tool (Amazon Q, ChatGPT, Claude, etc.) for an automatic rating assessment.</p>';
+    html += '<textarea id="'+level+'-notes" class="notes-input" placeholder="Paste your interviewer notes here...\n\nExample: Candidate identified the need for EXPLAIN ANALYZE, discussed composite indexes with correct column ordering, but struggled with partitioning strategies when prompted about scale..."></textarea>';
+    html += '<button class="copy-btn" onclick="copyPrompt(\''+level+'\')">Copy AI Prompt</button>';
+    html += '<span id="'+level+'-copied" class="copied-msg"></span>';
     html += '</div>';
     return html;
 }
-function calculateScore(level) {
-    var areaChecks = document.querySelectorAll('.area-check[data-level="'+level+'"]');
-    var signalChecks = document.querySelectorAll('.signal-check[data-level="'+level+'"]');
-    var concernChecks = document.querySelectorAll('.concern-check[data-level="'+level+'"]');
-    // Count areas covered
-    var totalAreas = areaChecks.length;
-    var coveredAreas = 0;
-    for (var i=0; i<areaChecks.length; i++) { if (areaChecks[i].checked) coveredAreas++; }
-    var areaPct = totalAreas > 0 ? coveredAreas / totalAreas : 0;
-    // Count positive signal score
-    var positiveScore = 0;
-    var positiveCount = 0;
-    for (var i=0; i<signalChecks.length; i++) {
-        if (signalChecks[i].checked) { positiveScore += parseInt(signalChecks[i].getAttribute("data-weight")); positiveCount++; }
+function copyPrompt(level) {
+    var notesEl = document.getElementById(level + "-notes");
+    var notes = notesEl.value.trim();
+    if (!notes) { alert("Please paste your interviewer notes first."); return; }
+    var levelLabel = level === "sde2" ? "SDE II" : "SDE III";
+    var calibration = level === "sde2" ? sde2Calibration : sde3Calibration;
+    // Get the current question context from the page
+    var outputEl = document.getElementById(level + "-output");
+    var questionTitle = outputEl.querySelector(".question-card h3").textContent;
+    var questionPrompt = outputEl.querySelector(".question-prompt").textContent;
+    var categoryEl = outputEl.querySelector(".question-meta span");
+    var category = categoryEl ? categoryEl.textContent : "";
+    var categoryRatings = calibration.ratings[category] || {};
+    // Build the prompt
+    var prompt = "You are an expert interview calibrator for Amazon Web Services. Evaluate the following candidate interview notes against the calibration guide below and provide a rating.\n\n";
+    prompt += "=== INTERVIEW CONTEXT ===\n";
+    prompt += "Role: " + levelLabel + " (Software Development Engineer)\n";
+    prompt += "Interview Type: Problem Solving - Database Fundamentals\n";
+    prompt += "Question: " + questionTitle + "\n";
+    prompt += "Prompt Given: " + questionPrompt + "\n\n";
+    prompt += "=== CALIBRATION GUIDE FOR " + category.toUpperCase() + " ===\n";
+    prompt += "Strong Hire: " + (categoryRatings.SH || "") + "\n";
+    prompt += "Hire: " + (categoryRatings.H || "") + "\n";
+    prompt += "No Hire: " + (categoryRatings.NH || "") + "\n";
+    prompt += "Strong No Hire: " + (categoryRatings.SNH || "") + "\n\n";
+    prompt += "=== OVERALL " + levelLabel + " RATING INDICATORS ===\n";
+    var keys = ["SH", "H", "NH", "SNH"];
+    for (var i=0; i<keys.length; i++) {
+        var k = keys[i];
+        var data = calibration.overallRatings[k];
+        prompt += data.label + ": " + data.indicators.join("; ") + "\n";
     }
-    // Count concern score
-    var concernScore = 0;
-    var concernCount = 0;
-    for (var i=0; i<concernChecks.length; i++) {
-        if (concernChecks[i].checked) { concernScore += parseInt(concernChecks[i].getAttribute("data-weight")); concernCount++; }
-    }
-    // Calculate composite score
-    var areaScore = areaPct * 10; // 0-10 points based on coverage
-    var totalScore = areaScore + positiveScore + concernScore;
-    // Determine rating
-    var rating, ratingClass, ratingLabel, justification;
-    if (concernCount >= 3 || totalScore < 0) {
-        rating = "SNH";
-        ratingClass = "rating-snh";
-        ratingLabel = "Strong No Hire";
-        justification = "Multiple fundamental concerns observed. Candidate covered " + coveredAreas + "/" + totalAreas + " discussion areas. " + concernCount + " significant concern(s) flagged indicating gaps below the bar for this level.";
-    } else if (concernCount >= 2 || totalScore < 4) {
-        rating = "NH";
-        ratingClass = "rating-nh";
-        ratingLabel = "No Hire";
-        justification = "Candidate covered " + coveredAreas + "/" + totalAreas + " discussion areas. " + concernCount + " concern(s) observed. Positive signals insufficient to offset gaps. Does not meet expectations for this level.";
-    } else if (positiveCount >= 4 && areaPct >= 0.8 && concernCount === 0) {
-        rating = "SH";
-        ratingClass = "rating-sh";
-        ratingLabel = "Strong Hire";
-        justification = "Candidate covered " + coveredAreas + "/" + totalAreas + " discussion areas (" + Math.round(areaPct*100) + "%). Demonstrated " + positiveCount + " strong positive signals with no concerns. Clearly exceeds expectations for this level.";
-    } else if (areaPct >= 0.6 && positiveCount >= 2 && concernCount <= 1) {
-        rating = "H";
-        ratingClass = "rating-h";
-        ratingLabel = "Hire";
-        justification = "Candidate covered " + coveredAreas + "/" + totalAreas + " discussion areas (" + Math.round(areaPct*100) + "%). Demonstrated " + positiveCount + " positive signal(s). Meets expectations for this level.";
-    } else if (areaPct >= 0.4 && concernCount <= 1) {
-        rating = "H";
-        ratingClass = "rating-h";
-        ratingLabel = "Hire";
-        justification = "Candidate covered " + coveredAreas + "/" + totalAreas + " discussion areas (" + Math.round(areaPct*100) + "%). Adequate coverage with " + positiveCount + " positive signal(s). Meets expectations for this level.";
-    } else {
-        rating = "NH";
-        ratingClass = "rating-nh";
-        ratingLabel = "No Hire";
-        justification = "Candidate covered " + coveredAreas + "/" + totalAreas + " discussion areas (" + Math.round(areaPct*100) + "%). Insufficient demonstration of expected competencies for this level.";
-    }
-    var inclined = (rating === "SH" || rating === "H") ? "INCLINED" : "NOT INCLINED";
-    var inclinedClass = (rating === "SH" || rating === "H") ? "inclined-yes" : "inclined-no";
-    var resultHTML = '<div class="result-banner '+inclinedClass+'"><span class="result-decision">'+inclined+'</span><span class="result-rating '+ratingClass+'">'+ratingLabel+' ('+rating+')</span></div>' +
-        '<div class="result-justification"><h4>Justification</h4><p>'+justification+'</p>' +
-        '<div class="result-breakdown"><span>Discussion Coverage: '+coveredAreas+'/'+totalAreas+'</span><span>Positive Signals: '+positiveCount+'</span><span>Concerns: '+concernCount+'</span></div></div>';
-    document.getElementById(level + "-result").innerHTML = resultHTML;
+    prompt += "\n=== INTERVIEWER NOTES ===\n";
+    prompt += notes + "\n\n";
+    prompt += "=== YOUR TASK ===\n";
+    prompt += "Based on the interviewer notes and calibration guide above, provide:\n";
+    prompt += "1. RATING: One of Strong Hire (SH), Hire (H), No Hire (NH), or Strong No Hire (SNH)\n";
+    prompt += "2. DECISION: INCLINED (for SH or H) or NOT INCLINED (for NH or SNH)\n";
+    prompt += "3. JUSTIFICATION: 3-5 sentences explaining why, referencing specific calibration benchmarks the candidate met or missed\n";
+    prompt += "4. KEY STRENGTHS: Bullet points of what the candidate did well\n";
+    prompt += "5. KEY GAPS: Bullet points of what was missing or concerning\n";
+    // Copy to clipboard
+    navigator.clipboard.writeText(prompt).then(function() {
+        var msg = document.getElementById(level + "-copied");
+        msg.textContent = "Copied! Paste into your AI tool.";
+        msg.style.opacity = "1";
+        setTimeout(function() { msg.style.opacity = "0"; }, 3000);
+    });
 }
 </script>
 </body>
